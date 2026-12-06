@@ -5,6 +5,7 @@ import { publicApi } from '../api/publicApi';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Badge } from '@/shared/components/Badge';
+import { ArticleContent } from '@/shared/components/ArticleContent';
 import { formatDate } from '@/shared/utils/formatters';
 
 export function ArticleDetailPage() {
@@ -56,9 +57,7 @@ export function ArticleDetailPage() {
           />
         )}
 
-        <div className="mt-6 whitespace-pre-line text-base leading-relaxed text-slate-700">
-          {data.content}
-        </div>
+        <ArticleContent content={data.content} className="mt-6" />
       </div>
     </article>
   );

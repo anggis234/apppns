@@ -57,11 +57,15 @@ export const adminApi = {
     ),
   cancelImportQuestions: (packageId: number | string, batchId: number) =>
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_QUESTIONS_IMPORT_CANCEL(packageId, batchId))),
-  uploadImage: (file: File) => {
+  uploadImage: (file: File, folder?: 'questions' | 'articles') => {
     const formData = new FormData();
     formData.append('file', file);
+    if (folder) {
+      formData.append('folder', folder);
+    }
     return unwrap<{ url: string }>(
       httpClient.post(ENDPOINTS.ADMIN_UPLOAD, formData, {
+        params: folder ? { folder } : undefined,
         headers: { 'Content-Type': 'multipart/form-data' },
       })
     );

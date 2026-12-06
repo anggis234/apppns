@@ -6,6 +6,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Badge } from '@/shared/components/Badge';
+import { stripArticleImageSyntax } from '@/shared/components/ArticleContent';
 import { formatDate } from '@/shared/utils/formatters';
 
 export function ArticlesPage() {
@@ -35,19 +36,30 @@ export function ArticlesPage() {
             <Link
               key={article.id}
               to={`/artikel/${article.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md"
             >
               <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <Badge variant="blue">{article.tag || 'Informasi'}</Badge>
-                  <span className="text-xs text-slate-400">{formatDate(article.created_at)}</span>
+                {article.thumbnail_url && (
+                  <img
+                    src={article.thumbnail_url}
+                    alt={article.title}
+                    className="h-44 w-full border-b border-slate-100 object-cover"
+                  />
+                )}
+                <div className="p-6 pb-0">
+                  <div className="mb-3 flex items-center justify-between">
+                    <Badge variant="blue">{article.tag || 'Informasi'}</Badge>
+                    <span className="text-xs text-slate-400">{formatDate(article.created_at)}</span>
+                  </div>
+                  <h2 className="line-clamp-2 text-lg font-bold text-slate-900 group-hover:text-blue-600">
+                    {article.title}
+                  </h2>
+                  <p className="mt-2 line-clamp-3 text-sm text-slate-600">
+                    {stripArticleImageSyntax(article.content)}
+                  </p>
                 </div>
-                <h2 className="line-clamp-2 text-lg font-bold text-slate-900 group-hover:text-blue-600">
-                  {article.title}
-                </h2>
-                <p className="mt-2 line-clamp-3 text-sm text-slate-600">{article.content}</p>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600">
+              <span className="mt-5 inline-flex items-center gap-1.5 px-6 pb-6 text-sm font-semibold text-blue-600">
                 <Newspaper className="h-4 w-4" /> Baca Artikel →
               </span>
             </Link>

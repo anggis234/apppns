@@ -610,13 +610,14 @@ func (ctrl *TryoutController) CancelImportQuestions(c *gin.Context) {
 }
 
 // UploadImage godoc
-// @Summary      Upload an image for questions or answer options (Admin)
+// @Summary      Upload an image for questions, options, or articles (Admin)
 // @Tags         Admin - Questions
 // @Accept       multipart/form-data
 // @Produce      json
 // @Security     BearerAuth
-// @Param        file  formData  file  true  "Image file (jpg, jpeg, png, webp, gif)"
-// @Success      201   {object}  models.APIResponse
+// @Param        folder  query     string  false  "Target subfolder (questions or articles)"
+// @Param        file    formData  file    true   "Image file (jpg, jpeg, png, webp, gif)"
+// @Success      201     {object}  models.APIResponse
 // @Router       /api/v1/admin/upload [post]
 func (ctrl *TryoutController) UploadImage(c *gin.Context) {
 	fileHeader, err := c.FormFile("file")
@@ -624,8 +625,8 @@ func (ctrl *TryoutController) UploadImage(c *gin.Context) {
 		utils.RespondError(c, http.StatusBadRequest, "file gambar wajib diunggah")
 		return
 	}
-	if fileHeader.Size > 500*1024 {
-		utils.RespondError(c, http.StatusBadRequest, "ukuran gambar maksimal 500 KB")
+	if fileHeader.Size > 2*1024*1024 {
+		utils.RespondError(c, http.StatusBadRequest, "ukuran gambar maksimal 2 MB")
 		return
 	}
 
@@ -650,7 +651,18 @@ func (ctrl *TryoutController) UploadImage(c *gin.Context) {
 		return
 	}
 
-	secureURL, err := utils.UploadToCloudinary(ctrl.cloudinary, fileHeader.Filename, fileBytes)
+	cfg := ctrl.cloudinary
+	if folder := strings.TrimSpace(c.DefaultQuery("folder", c.PostForm("folder"))); folder == "articles" {
+		if idx := strings.LastIndex(cfg.Folder, "/"); idx != -1 {
+			cfg.Folder = cfg.Folder[:idx+1] + "articles"
+		} else if cfg.Folder != "" {
+			cfg.Folder = cfg.Folder + "/articles"
+		} else {
+			cfg.Folder = "jadinegri/articles"
+		}
+	}
+
+	secureURL, err := utils.UploadToCloudinary(cfg, fileHeader.Filename, fileBytes)
 	if err != nil {
 		utils.RespondError(c, http.StatusBadGateway, err.Error())
 		return
