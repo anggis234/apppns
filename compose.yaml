@@ -60,6 +60,7 @@ services:
       REDIS_ADDR: redis:6379
       ENV_MASTER_KEY_FILE: /app/.env.key
       GOMEMLIMIT: 200MiB
+      AUTO_SEED: ${AUTO_SEED:-true}
     volumes:
       - ./BE/.env.key:/app/.env.key:ro
     depends_on:

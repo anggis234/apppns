@@ -209,6 +209,9 @@ func (s *AnnouncementService) Create(adminID uint, req models.AnnouncementReques
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
 	}
+	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
+		log.Printf("public home cache refresh after article create error: %v", err)
+	}
 	return &item, nil
 }
 
@@ -236,6 +239,9 @@ func (s *AnnouncementService) Update(id uint, req models.AnnouncementRequest) (*
 	if err := s.db.Save(&item).Error; err != nil {
 		return nil, err
 	}
+	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
+		log.Printf("public home cache refresh after article update error: %v", err)
+	}
 	return &item, nil
 }
 
@@ -247,6 +253,9 @@ func (s *AnnouncementService) Delete(id uint) error {
 	}
 	if res.RowsAffected == 0 {
 		return ErrNotFound
+	}
+	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
+		log.Printf("public home cache refresh after article delete error: %v", err)
 	}
 	return nil
 }
@@ -279,6 +288,9 @@ func (s *AnnouncementService) CreateTestimonial(req models.TestimonialRequest) (
 	}
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
+	}
+	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
+		log.Printf("public home cache refresh after article create error: %v", err)
 	}
 	return &item, nil
 }
@@ -336,6 +348,9 @@ func (s *AnnouncementService) CreateFAQ(req models.FAQRequest) (*models.FAQ, err
 	}
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
+	}
+	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
+		log.Printf("public home cache refresh after article create error: %v", err)
 	}
 	return &item, nil
 }

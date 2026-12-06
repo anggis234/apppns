@@ -209,7 +209,7 @@ type Announcement struct {
 	Title        string    `gorm:"type:varchar(255);not null" json:"title"`
 	Slug         string    `gorm:"type:varchar(255);uniqueIndex;not null" json:"slug"`
 	Content      string    `gorm:"type:text;not null" json:"content"`
-	ThumbnailURL string    `gorm:"type:varchar(255)" json:"thumbnail_url"`
+	ThumbnailURL string    `gorm:"type:varchar(500)" json:"thumbnail_url"`
 	Tag          string    `gorm:"type:varchar(50)" json:"tag"`
 	Status       string    `gorm:"type:varchar(20);default:'draft'" json:"status"`
 	CreatedBy    uint      `gorm:"not null" json:"created_by"`

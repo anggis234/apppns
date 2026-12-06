@@ -13,6 +13,7 @@ import (
 	"apppns-be/config"
 	"apppns-be/db"
 	"apppns-be/docs"
+	"apppns-be/models"
 	"apppns-be/routes"
 )
 
@@ -52,6 +53,16 @@ func main() {
 		}
 		log.Println("Database seeded successfully.")
 		return
+	}
+
+	if os.Getenv("AUTO_SEED") == "true" {
+		var userCount int64
+		if err := gormDB.Model(&models.User{}).Count(&userCount).Error; err == nil && userCount == 0 {
+			if err := db.Seed(gormDB); err != nil {
+				log.Fatalf("auto database seeding failed: %v", err)
+			}
+			log.Println("Auto-seeded empty database successfully.")
+		}
 	}
 
 	rdb, err := config.ConnectRedis(cfg)
