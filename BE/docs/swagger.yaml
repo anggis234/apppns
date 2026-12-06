@@ -1,0 +1,2242 @@
+basePath: /
+definitions:
+  models.APIResponse:
+    properties:
+      data: {}
+      message:
+        example: ok
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  models.Announcement:
+    properties:
+      author:
+        $ref: '#/definitions/models.User'
+      content:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      id:
+        type: integer
+      slug:
+        type: string
+      status:
+        type: string
+      tag:
+        type: string
+      thumbnail_url:
+        type: string
+      title:
+        type: string
+    type: object
+  models.AnnouncementRequest:
+    properties:
+      content:
+        example: Pendaftaran resmi dibuka...
+        type: string
+      slug:
+        example: jadwal-pendaftaran-cpns-2026
+        type: string
+      status:
+        enum:
+        - draft
+        - published
+        example: published
+        type: string
+      tag:
+        example: CPNS
+        type: string
+      thumbnail_url:
+        example: https://cdn.example.com/cpns.png
+        type: string
+      title:
+        example: Jadwal Pendaftaran CPNS 2026
+        maxLength: 255
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  models.AuthResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIs...
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+    type: object
+  models.CategoryRequest:
+    properties:
+      description:
+        example: Seleksi Kompetensi Dasar CPNS & Kedinasan
+        type: string
+      icon_url:
+        example: ""
+        type: string
+      name:
+        example: SKD
+        maxLength: 100
+        type: string
+      slug:
+        example: skd
+        type: string
+      sort_order:
+        example: 1
+        type: integer
+      tagline:
+        example: Ayo taklukkan Ujian SKD
+        type: string
+    required:
+    - name
+    type: object
+  models.EnrollRequest:
+    properties:
+      promo_code:
+        example: ALFAIZ2026
+        type: string
+    type: object
+  models.Enrollment:
+    properties:
+      enrolled_at:
+        type: string
+      exam_attempts:
+        items:
+          $ref: '#/definitions/models.ExamAttempt'
+        type: array
+      expired_at:
+        type: string
+      id:
+        type: integer
+      package:
+        $ref: '#/definitions/models.TryoutPackage'
+      package_id:
+        type: integer
+      status:
+        type: string
+      transaction:
+        $ref: '#/definitions/models.Transaction'
+      transaction_id:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.ExamAttempt:
+    properties:
+      enrollment:
+        $ref: '#/definitions/models.Enrollment'
+      enrollment_id:
+        type: integer
+      expires_at:
+        type: string
+      finished_at:
+        type: string
+      id:
+        type: integer
+      started_at:
+        type: string
+      status:
+        type: string
+      subtest_scores:
+        type: object
+      total_score:
+        type: number
+      user_answers:
+        items:
+          $ref: '#/definitions/models.UserAnswer'
+        type: array
+    type: object
+  models.ExamCategory:
+    properties:
+      description:
+        type: string
+      icon_url:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      slug:
+        type: string
+      sort_order:
+        type: integer
+      tagline:
+        type: string
+      tryout_packages:
+        items:
+          $ref: '#/definitions/models.TryoutPackage'
+        type: array
+    type: object
+  models.ExamOptionPublicDTO:
+    properties:
+      id:
+        type: integer
+      image_url:
+        type: string
+      option_label:
+        type: string
+      option_text:
+        type: string
+    type: object
+  models.ExamQuestionPublicDTO:
+    properties:
+      id:
+        type: integer
+      image_url:
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/models.ExamOptionPublicDTO'
+        type: array
+      order_number:
+        type: integer
+      question_text:
+        type: string
+      sub_category:
+        type: string
+    type: object
+  models.ExamResultQuestionDTO:
+    properties:
+      earned_score:
+        type: integer
+      is_flagged:
+        type: boolean
+      question:
+        $ref: '#/definitions/models.Question'
+      selected_option_id:
+        type: integer
+    type: object
+  models.ExamResultResponse:
+    properties:
+      attempt_id:
+        type: integer
+      finished_at:
+        type: string
+      package_id:
+        type: integer
+      questions:
+        items:
+          $ref: '#/definitions/models.ExamResultQuestionDTO'
+        type: array
+      started_at:
+        type: string
+      status:
+        type: string
+      subtest_scores:
+        additionalProperties: true
+        type: object
+      total_score:
+        type: number
+    type: object
+  models.ExamSyncResponse:
+    properties:
+      attempt_id:
+        type: integer
+      expires_at:
+        type: string
+      package_id:
+        type: integer
+      questions:
+        items:
+          $ref: '#/definitions/models.ExamQuestionPublicDTO'
+        type: array
+      remaining_seconds:
+        type: integer
+      saved_answers:
+        additionalProperties:
+          $ref: '#/definitions/models.RedisAnswerValue'
+        type: object
+      started_at:
+        type: string
+      status:
+        type: string
+    type: object
+  models.FAQ:
+    properties:
+      answer:
+        type: string
+      category:
+        type: string
+      id:
+        type: integer
+      question:
+        type: string
+      sort_order:
+        type: integer
+    type: object
+  models.FAQRequest:
+    properties:
+      answer:
+        example: Tergantung tipe paket, paket reguler dapat dikerjakan berulang kali.
+        type: string
+      category:
+        example: Tryout
+        maxLength: 100
+        type: string
+      question:
+        example: Berapa kali tryout dapat dikerjakan?
+        type: string
+      sort_order:
+        example: 1
+        type: integer
+    required:
+    - answer
+    - category
+    - question
+    type: object
+  models.LeaderboardEntryDTO:
+    properties:
+      finished_at:
+        type: string
+      full_name:
+        type: string
+      rank:
+        type: integer
+      subtest_scores:
+        additionalProperties: true
+        type: object
+      target_exam:
+        type: string
+      total_score:
+        type: number
+      user_id:
+        type: integer
+    type: object
+  models.LoginRequest:
+    properties:
+      email:
+        example: budi@example.com
+        type: string
+      password:
+        example: secret123
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  models.PackageBundle:
+    properties:
+      bundle_package_id:
+        type: integer
+      child_package:
+        $ref: '#/definitions/models.TryoutPackage'
+      child_package_id:
+        type: integer
+      id:
+        type: integer
+    type: object
+  models.PaginatedResponse:
+    properties:
+      items: {}
+      limit:
+        example: 20
+        type: integer
+      page:
+        example: 1
+        type: integer
+      total_items:
+        example: 100
+        type: integer
+      total_pages:
+        example: 5
+        type: integer
+    type: object
+  models.PaymentWebhookRequest:
+    properties:
+      amount:
+        type: number
+      payment_gateway_ref:
+        type: string
+      status:
+        enum:
+        - paid
+        - failed
+        - expired
+        type: string
+      transaction_id:
+        type: string
+    required:
+    - payment_gateway_ref
+    - status
+    - transaction_id
+    type: object
+  models.PromoCode:
+    properties:
+      code:
+        type: string
+      discount_type:
+        type: string
+      discount_value:
+        type: number
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      max_usage:
+        type: integer
+      used_count:
+        type: integer
+      valid_until:
+        type: string
+    type: object
+  models.PromoCodeRequest:
+    properties:
+      code:
+        example: ALFAIZ2026
+        maxLength: 50
+        type: string
+      discount_type:
+        enum:
+        - percentage
+        - fixed
+        example: percentage
+        type: string
+      discount_value:
+        example: 20
+        minimum: 0
+        type: number
+      is_active:
+        example: true
+        type: boolean
+      max_usage:
+        example: 100
+        type: integer
+      valid_until:
+        type: string
+    required:
+    - code
+    - discount_value
+    type: object
+  models.PublicHomeResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/models.ExamCategory'
+        type: array
+      faqs:
+        items:
+          $ref: '#/definitions/models.FAQ'
+        type: array
+      featured_packages:
+        items:
+          $ref: '#/definitions/models.TryoutPackage'
+        type: array
+      latest_articles:
+        items:
+          $ref: '#/definitions/models.Announcement'
+        type: array
+      testimonials:
+        items:
+          $ref: '#/definitions/models.Testimonial'
+        type: array
+    type: object
+  models.Question:
+    properties:
+      explanation_text:
+        type: string
+      explanation_video_url:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/models.QuestionOption'
+        type: array
+      order_number:
+        type: integer
+      package_id:
+        type: integer
+      question_text:
+        type: string
+      sub_category:
+        type: string
+    type: object
+  models.QuestionOption:
+    properties:
+      id:
+        type: integer
+      image_url:
+        type: string
+      is_correct:
+        type: boolean
+      option_label:
+        type: string
+      option_text:
+        type: string
+      question_id:
+        type: integer
+      score_weight:
+        type: integer
+    type: object
+  models.QuestionOptionRequest:
+    properties:
+      image_url:
+        example: ""
+        type: string
+      is_correct:
+        example: true
+        type: boolean
+      option_label:
+        enum:
+        - A
+        - B
+        - C
+        - D
+        - E
+        example: A
+        type: string
+      option_text:
+        example: Pancasila sebagai dasar negara
+        type: string
+      score_weight:
+        example: 5
+        type: integer
+    required:
+    - option_label
+    - option_text
+    type: object
+  models.QuestionRequest:
+    properties:
+      explanation_text:
+        example: Pancasila tercantum dalam Pembukaan UUD 1945.
+        type: string
+      explanation_video_url:
+        example: ""
+        type: string
+      image_url:
+        example: ""
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/models.QuestionOptionRequest'
+        minItems: 2
+        type: array
+      order_number:
+        example: 1
+        minimum: 1
+        type: integer
+      question_text:
+        example: Apa dasar negara Indonesia?
+        type: string
+      sub_category:
+        example: TWK
+        maxLength: 50
+        type: string
+    required:
+    - options
+    - order_number
+    - question_text
+    - sub_category
+    type: object
+  models.RedisAnswerValue:
+    properties:
+      answered_at:
+        type: integer
+      is_flagged:
+        type: boolean
+      selected_option_id:
+        type: integer
+    type: object
+  models.RegisterRequest:
+    properties:
+      email:
+        example: budi@example.com
+        maxLength: 150
+        type: string
+      full_name:
+        example: Budi Santoso
+        maxLength: 150
+        minLength: 2
+        type: string
+      password:
+        example: secret123
+        maxLength: 100
+        minLength: 6
+        type: string
+      phone_number:
+        example: "081234567890"
+        maxLength: 20
+        minLength: 8
+        type: string
+      target_exam:
+        example: CPNS
+        maxLength: 50
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    - phone_number
+    type: object
+  models.SaveAnswerRequest:
+    properties:
+      is_flagged:
+        example: false
+        type: boolean
+      question_id:
+        example: 10
+        type: integer
+      selected_option_id:
+        example: 42
+        type: integer
+    required:
+    - question_id
+    type: object
+  models.Testimonial:
+    properties:
+      achievement_badge:
+        type: string
+      avatar_url:
+        type: string
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      is_featured:
+        type: boolean
+      student_name:
+        type: string
+    type: object
+  models.TestimonialRequest:
+    properties:
+      achievement_badge:
+        example: SKOR SKD 441
+        maxLength: 150
+        type: string
+      avatar_url:
+        example: https://placehold.co/120x120
+        type: string
+      content:
+        example: Pembahasan soalnya sangat mudah dipahami!
+        type: string
+      is_featured:
+        example: true
+        type: boolean
+      student_name:
+        example: Andi Pratama
+        maxLength: 150
+        type: string
+    required:
+    - achievement_badge
+    - content
+    - student_name
+    type: object
+  models.Transaction:
+    properties:
+      amount:
+        type: number
+      id:
+        type: string
+      package:
+        $ref: '#/definitions/models.TryoutPackage'
+      package_id:
+        type: integer
+      paid_at:
+        type: string
+      payment_gateway_ref:
+        type: string
+      payment_method:
+        type: string
+      promo_code:
+        $ref: '#/definitions/models.PromoCode'
+      promo_code_id:
+        type: integer
+      status:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.TryoutPackage:
+    properties:
+      active_duration_days:
+        type: integer
+      bundle_items:
+        items:
+          $ref: '#/definitions/models.PackageBundle'
+        type: array
+      category:
+        $ref: '#/definitions/models.ExamCategory'
+      category_id:
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      discount_price:
+        type: number
+      duration_minutes:
+        type: integer
+      ends_at:
+        type: string
+      id:
+        type: integer
+      is_free:
+        type: boolean
+      is_retake_allowed:
+        type: boolean
+      original_price:
+        type: number
+      package_type:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/models.Question'
+        type: array
+      scoring_type:
+        type: string
+      slug:
+        type: string
+      starts_at:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+      total_questions:
+        type: integer
+    type: object
+  models.TryoutPackageRequest:
+    properties:
+      active_duration_days:
+        example: 30
+        type: integer
+      bundle_package_ids:
+        items:
+          type: integer
+        type: array
+      category_id:
+        example: 1
+        type: integer
+      description:
+        example: Simulasi 100 soal TWK, TIU, dan TKP
+        type: string
+      discount_price:
+        type: number
+      duration_minutes:
+        example: 100
+        minimum: 1
+        type: integer
+      ends_at:
+        type: string
+      is_free:
+        example: true
+        type: boolean
+      is_retake_allowed:
+        example: true
+        type: boolean
+      original_price:
+        example: 0
+        type: number
+      package_type:
+        enum:
+        - single
+        - bundling
+        example: single
+        type: string
+      scoring_type:
+        enum:
+        - standard
+        - skd_cpns
+        - irt_snbt
+        example: skd_cpns
+        type: string
+      slug:
+        example: to-skd-cpns-2026-part-1
+        type: string
+      starts_at:
+        type: string
+      status:
+        enum:
+        - draft
+        - published
+        - archived
+        example: published
+        type: string
+      title:
+        example: TO SKD CPNS 2026 - Part 1
+        maxLength: 255
+        type: string
+      total_questions:
+        example: 100
+        minimum: 1
+        type: integer
+    required:
+    - category_id
+    - title
+    type: object
+  models.UpdateEnrollmentStatusRequest:
+    properties:
+      status:
+        enum:
+        - active
+        - expired
+        - revoked
+        example: revoked
+        type: string
+    required:
+    - status
+    type: object
+  models.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      phone_number:
+        type: string
+      role:
+        type: string
+      target_exam:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.UserAnswer:
+    properties:
+      attempt_id:
+        type: integer
+      id:
+        type: integer
+      is_flagged:
+        type: boolean
+      question:
+        $ref: '#/definitions/models.Question'
+      question_id:
+        type: integer
+      selected_option:
+        $ref: '#/definitions/models.QuestionOption'
+      selected_option_id:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: Backend API untuk Platform Tryout Ujian Nasional & Pemerintah (CPNS,
+    SNBT/SBMPTN, PPPK, Kedinasan).
+  title: Platform Tryout Ujian Pemerintah API
+  version: "1.0"
+paths:
+  /api/v1/admin/articles:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Announcement'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List all articles & announcements (Admin)
+      tags:
+      - Admin - Articles
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Article payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.AnnouncementRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Announcement'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Create article/announcement (Admin)
+      tags:
+      - Admin - Articles
+  /api/v1/admin/articles/{id}:
+    delete:
+      parameters:
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete article/announcement (Admin)
+      tags:
+      - Admin - Articles
+    get:
+      parameters:
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Announcement'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get article by ID (Admin)
+      tags:
+      - Admin - Articles
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Article payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.AnnouncementRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Announcement'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Update article/announcement (Admin)
+      tags:
+      - Admin - Articles
+  /api/v1/admin/categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.ExamCategory'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List exam categories (Admin)
+      tags:
+      - Admin - Categories
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Category payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamCategory'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create exam category (Admin)
+      tags:
+      - Admin - Categories
+  /api/v1/admin/categories/{id}:
+    delete:
+      parameters:
+      - description: Category ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete exam category (Admin)
+      tags:
+      - Admin - Categories
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Category ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Category payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamCategory'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update exam category (Admin)
+      tags:
+      - Admin - Categories
+  /api/v1/admin/enrollments:
+    get:
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by Package ID
+        in: query
+        name: package_id
+        type: integer
+      - description: Filter by status (active, expired, revoked)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.PaginatedResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List all enrollments with pagination (Admin)
+      tags:
+      - Admin - Enrollments
+  /api/v1/admin/enrollments/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Activates, expires, or revokes a participant's enrollment
+      parameters:
+      - description: Enrollment ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Status payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateEnrollmentStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Enrollment'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Update enrollment status (Admin)
+      tags:
+      - Admin - Enrollments
+  /api/v1/admin/faqs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.FAQ'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List all FAQs (Admin)
+      tags:
+      - Admin - FAQs
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: FAQ payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.FAQRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.FAQ'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create FAQ (Admin)
+      tags:
+      - Admin - FAQs
+  /api/v1/admin/faqs/{id}:
+    delete:
+      parameters:
+      - description: FAQ ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete FAQ (Admin)
+      tags:
+      - Admin - FAQs
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: FAQ ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: FAQ payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.FAQRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.FAQ'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update FAQ (Admin)
+      tags:
+      - Admin - FAQs
+  /api/v1/admin/promo-codes:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.PromoCode'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List promo codes (Admin)
+      tags:
+      - Admin - Promo Codes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Promo code payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.PromoCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.PromoCode'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create promo code (Admin)
+      tags:
+      - Admin - Promo Codes
+  /api/v1/admin/promo-codes/{id}:
+    delete:
+      parameters:
+      - description: Promo Code ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete promo code (Admin)
+      tags:
+      - Admin - Promo Codes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Promo Code ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Promo code payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.PromoCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.PromoCode'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update promo code (Admin)
+      tags:
+      - Admin - Promo Codes
+  /api/v1/admin/testimonials:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Testimonial'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List all testimonials (Admin)
+      tags:
+      - Admin - Testimonials
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Testimonial payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TestimonialRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Testimonial'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create testimonial (Admin)
+      tags:
+      - Admin - Testimonials
+  /api/v1/admin/testimonials/{id}:
+    delete:
+      parameters:
+      - description: Testimonial ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete testimonial (Admin)
+      tags:
+      - Admin - Testimonials
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Testimonial ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Testimonial payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TestimonialRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Testimonial'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update testimonial (Admin)
+      tags:
+      - Admin - Testimonials
+  /api/v1/admin/tryouts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.TryoutPackage'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List all tryout packages (Admin)
+      tags:
+      - Admin - Tryouts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Tryout package payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TryoutPackageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TryoutPackage'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create single or bundling tryout package (Admin)
+      tags:
+      - Admin - Tryouts
+  /api/v1/admin/tryouts/{id}:
+    delete:
+      parameters:
+      - description: Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete tryout package (Admin)
+      tags:
+      - Admin - Tryouts
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Tryout package payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TryoutPackageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TryoutPackage'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update tryout package (Admin)
+      tags:
+      - Admin - Tryouts
+  /api/v1/admin/tryouts/{id}/questions:
+    get:
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Question'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List questions in a tryout package (Admin)
+      tags:
+      - Admin - Questions
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Question payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.QuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Question'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create question and options in a tryout package (Admin)
+      tags:
+      - Admin - Questions
+  /api/v1/admin/tryouts/{id}/questions/{question_id}:
+    delete:
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Question ID
+        in: path
+        name: question_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete question from a tryout package (Admin)
+      tags:
+      - Admin - Questions
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Question ID
+        in: path
+        name: question_id
+        required: true
+        type: integer
+      - description: Question payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.QuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Question'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update question and options (Admin)
+      tags:
+      - Admin - Questions
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates participant or admin and returns a JWT token
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Multi-role login
+      tags:
+      - Auth
+  /api/v1/auth/me:
+    get:
+      description: Returns the profile of the currently authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.User'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user profile
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Registers a new participant account with unique email and bcrypt-hashed
+        password
+      parameters:
+      - description: Registration payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Register participant account
+      tags:
+      - Auth
+  /api/v1/categories:
+    get:
+      description: Returns all exam categories for promotional/informational display
+        (no auth required)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.ExamCategory'
+                  type: array
+              type: object
+      summary: List exam categories (Public)
+      tags:
+      - Public - Information
+  /api/v1/exams/{id}/answer:
+    post:
+      consumes:
+      - application/json
+      description: Writes the selected option and flag state to Redis without touching
+        PostgreSQL
+      parameters:
+      - description: Attempt ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Answer payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.SaveAnswerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Save answer to Redis in real-time
+      tags:
+      - Participant - Exams
+  /api/v1/exams/{id}/result:
+    get:
+      description: Returns final score breakdown per sub-category and full question
+        discussions
+      parameters:
+      - description: Attempt ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamResultResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get exam result and explanations
+      tags:
+      - Participant - Exams
+  /api/v1/exams/{id}/start:
+    post:
+      description: Creates a new exam attempt and Redis session, or resumes an active
+        unexpired attempt
+      parameters:
+      - description: Enrollment ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamAttempt'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Start or resume an exam session
+      tags:
+      - Participant - Exams
+  /api/v1/exams/{id}/submit:
+    post:
+      description: Migrates all Redis answers to PostgreSQL in bulk, computes total/sub-category
+        scores, and clears Redis keys
+      parameters:
+      - description: Attempt ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamAttempt'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Submit exam attempt
+      tags:
+      - Participant - Exams
+  /api/v1/exams/{id}/sync:
+    get:
+      description: Returns masked questions (without answer keys/explanations), saved
+        Redis answers, and remaining server seconds
+      parameters:
+      - description: Attempt ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.ExamSyncResponse'
+              type: object
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Sync exam questions and saved Redis answers
+      tags:
+      - Participant - Exams
+  /api/v1/my-tryouts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Enrollment'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List participant's enrolled tryouts
+      tags:
+      - Participant - Enrollments
+  /api/v1/public/articles:
+    get:
+      description: Returns all published exam announcements and study articles (no
+        auth required)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Announcement'
+                  type: array
+              type: object
+      summary: List published articles & announcements
+      tags:
+      - Public - Information
+  /api/v1/public/articles/{slug}:
+    get:
+      description: Returns a single published article or announcement by slug (no
+        auth required)
+      parameters:
+      - description: Article Slug
+        in: path
+        name: slug
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Announcement'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Get published article detail by slug
+      tags:
+      - Public - Information
+  /api/v1/public/home:
+    get:
+      description: Returns categories, featured tryout packages, testimonials, FAQs,
+        and latest articles (no auth required)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.PublicHomeResponse'
+              type: object
+      summary: Get public landing page data
+      tags:
+      - Public - Information
+  /api/v1/tryouts:
+    get:
+      description: Returns published tryout packages, optionally filtered by category
+        slug/id and search query (public, no auth required)
+      parameters:
+      - description: Filter by Exam Category slug or ID (e.g. skd, snbt)
+        in: query
+        name: category
+        type: string
+      - description: Search by title or description
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.TryoutPackage'
+                  type: array
+              type: object
+      summary: List published tryout packages
+      tags:
+      - Public - Information
+  /api/v1/tryouts/{id}:
+    get:
+      description: Returns detail of a published tryout package by slug or ID (public,
+        no auth required)
+      parameters:
+      - description: Tryout Package ID or Slug
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TryoutPackage'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Get published tryout package detail
+      tags:
+      - Public - Information
+  /api/v1/tryouts/{id}/enroll:
+    post:
+      consumes:
+      - application/json
+      description: Creates a zero-amount transaction and an active enrollment atomically
+        (supports optional promo_code for Phase 2)
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Optional promo code payload
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/models.EnrollRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Enrollment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Enroll in a free tryout package
+      tags:
+      - Participant - Enrollments
+  /api/v1/tryouts/{id}/leaderboard:
+    get:
+      parameters:
+      - description: Tryout Package ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Max entries (default 50)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.LeaderboardEntryDTO'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get national leaderboard for a tryout package
+      tags:
+      - Participant - Tryouts
+  /api/v1/webhooks/payment:
+    post:
+      consumes:
+      - application/json
+      description: Receives payment status callback from Midtrans/Xendit and activates
+        enrollment
+      parameters:
+      - description: Payment gateway signature
+        in: header
+        name: X-Webhook-Signature
+        type: string
+      - description: Webhook payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.PaymentWebhookRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Payment gateway webhook callback (Phase 2)
+      tags:
+      - Webhooks
+  /health:
+    get:
+      description: Returns service health status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+      summary: Health check
+      tags:
+      - System
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

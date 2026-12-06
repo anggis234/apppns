@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="jn-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="jn-gold" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#jn-grad)" />
+  <path
+    d="M32 10L50 18V31C50 42.4 42.3 51.9 32 55C21.7 51.9 14 42.4 14 31V18L32 10Z"
+    fill="white"
+    fill-opacity="0.1"
+    stroke="white"
+    stroke-opacity="0.28"
+    stroke-width="1.5"
+  />
+  <path
+    d="M32 17L35.4 24.4L43.5 25.4L37.5 31L39.1 39L32 35L24.9 39L26.5 31L20.5 25.4L28.6 24.4L32 17Z"
+    fill="url(#jn-gold)"
+  />
+  <path
+    d="M21 43.5C24.5 41.5 28.2 41.5 32 43.5C35.8 41.5 39.5 41.5 43 43.5"
+    stroke="white"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+</svg>
+

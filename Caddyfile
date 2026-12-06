@@ -1,0 +1,30 @@
+# Set SITE_ADDRESS di .env (misal: jadinegri.com) untuk mengaktifkan HTTPS otomatis via Let's Encrypt.
+# Default (:80) bekerja langsung untuk akses IP publik / localhost tanpa domain.
+{$SITE_ADDRESS::80} {
+	encode gzip zstd
+
+	# Backend API, Health Check, & Swagger
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /health {
+		reverse_proxy backend:8080
+	}
+
+	handle /swagger/* {
+		reverse_proxy backend:8080
+	}
+
+	# Frontend React SPA
+	handle {
+		reverse_proxy frontend:80
+	}
+}
+
+# Contoh jika ingin memisahkan subdomain khusus Backend API:
+# api.jadinegri.com {
+# 	encode gzip zstd
+# 	reverse_proxy backend:8080
+# }
+

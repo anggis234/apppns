@@ -1,0 +1,60 @@
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { Newspaper } from 'lucide-react';
+import { publicApi } from '../api/publicApi';
+import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { ErrorState } from '@/shared/components/ErrorState';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { Badge } from '@/shared/components/Badge';
+import { formatDate } from '@/shared/utils/formatters';
+
+export function ArticlesPage() {
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['public-articles'],
+    queryFn: publicApi.getArticles,
+  });
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-extrabold text-slate-900">Artikel & Pengumuman</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Informasi jadwal resmi seleksi pemerintah, tips belajar, dan panduan ujian
+        </p>
+      </div>
+
+      {isLoading && <LoadingSpinner label="Memuat artikel..." />}
+      {isError && <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />}
+      {data && data.length === 0 && (
+        <EmptyState title="Belum ada artikel" description="Artikel terbaru akan tampil di sini." />
+      )}
+
+      {data && data.length > 0 && (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {data.map((article) => (
+            <Link
+              key={article.id}
+              to={`/artikel/${article.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+            >
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <Badge variant="blue">{article.tag || 'Informasi'}</Badge>
+                  <span className="text-xs text-slate-400">{formatDate(article.created_at)}</span>
+                </div>
+                <h2 className="line-clamp-2 text-lg font-bold text-slate-900 group-hover:text-blue-600">
+                  {article.title}
+                </h2>
+                <p className="mt-2 line-clamp-3 text-sm text-slate-600">{article.content}</p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600">
+                <Newspaper className="h-4 w-4" /> Baca Artikel →
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+

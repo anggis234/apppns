@@ -1,0 +1,23 @@
+# Binaries and build outputs
+/bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/apppns-be
+
+# Test and coverage
+*.test
+*.out
+coverage.txt
+
+# Environment and logs
+.env
+.env.key
+*.log
+
+# Editor / OS
+.DS_Store
+tmp/
+
