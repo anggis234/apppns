@@ -17,6 +17,8 @@ services:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    security_opt:
+      - seccomp:unconfined
     mem_limit: 384m
     cpus: 0.6
     healthcheck:
