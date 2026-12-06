@@ -16,15 +16,10 @@
 		reverse_proxy backend:8080
 	}
 
-	# Frontend React SPA
+	# Frontend React SPA (disajikan langsung oleh Caddy)
 	handle {
-		reverse_proxy frontend:80
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
 	}
 }
-
-# Contoh jika ingin memisahkan subdomain khusus Backend API:
-# api.jadinegri.com {
-# 	encode gzip zstd
-# 	reverse_proxy backend:8080
-# }
-
