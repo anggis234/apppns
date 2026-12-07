@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import type { Testimonial } from '@/types/api';
 
 export function AdminTestimonialsPage() {
   const queryClient = useQueryClient();
@@ -27,15 +28,34 @@ export function AdminTestimonialsPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-testimonials'] });
+      queryClient.invalidateQueries({ queryKey: ['public-home'] });
       setStudentName('');
       setBadge('');
       setContent('');
     },
   });
 
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: (t: Testimonial) =>
+      adminApi.updateTestimonial(t.id, {
+        student_name: t.student_name,
+        achievement_badge: t.achievement_badge,
+        content: t.content,
+        avatar_url: t.avatar_url,
+        is_featured: !t.is_featured,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-testimonials'] });
+      queryClient.invalidateQueries({ queryKey: ['public-home'] });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (id: number) => adminApi.deleteTestimonial(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-testimonials'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-testimonials'] });
+      queryClient.invalidateQueries({ queryKey: ['public-home'] });
+    },
   });
 
   return (
@@ -92,19 +112,33 @@ export function AdminTestimonialsPage() {
                 className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-slate-900">{t.student_name}</span>
                     <Badge variant="green">{t.achievement_badge}</Badge>
+                    <Badge variant={t.is_featured ? 'blue' : 'slate'}>
+                      {t.is_featured ? 'Tampil di Beranda' : 'Disembunyikan'}
+                    </Badge>
                   </div>
                   <p className="mt-2 text-sm text-slate-600">"{t.content}"</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteMutation.mutate(t.id)}
-                  className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    title={t.is_featured ? 'Sembunyikan dari beranda' : 'Tampilkan di beranda'}
+                    disabled={toggleFeaturedMutation.isPending}
+                    onClick={() => toggleFeaturedMutation.mutate(t)}
+                    className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
+                  >
+                    {t.is_featured ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteMutation.mutate(t.id)}
+                    className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))
           )}

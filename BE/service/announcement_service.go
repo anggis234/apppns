@@ -20,6 +20,7 @@ const (
 	publicTestimonialsDataKey = "public_testimonials:data"
 	publicTestimonialsHashKey = "public_testimonials:hash"
 	publicCacheTTL            = 2 * time.Hour
+	publicHomeSyncInterval    = 30 * time.Second
 )
 
 // AnnouncementService manages articles, announcements, and landing page summary.
@@ -48,7 +49,7 @@ func (s *AnnouncementService) RefreshTestimonialsCache(ctx context.Context) ([]m
 	return utils.RefreshJSONCache(ctx, s.rdb, publicTestimonialsDataKey, publicTestimonialsHashKey, publicCacheTTL, s.queryTestimonialsFromDB)
 }
 
-// StartPublicHomeSyncWorker warms public_home and testimonials caches on startup and syncs every hour if new data is detected.
+// StartPublicHomeSyncWorker warms public_home and testimonials caches on startup and syncs periodically if new data is detected.
 func (s *AnnouncementService) StartPublicHomeSyncWorker(ctx context.Context) {
 	syncAll := func(initial bool) {
 		if _, updated, err := s.RefreshPublicHomeCache(ctx); err != nil {
@@ -74,7 +75,7 @@ func (s *AnnouncementService) StartPublicHomeSyncWorker(ctx context.Context) {
 
 	syncAll(true)
 
-	ticker := time.NewTicker(1 * time.Hour)
+	ticker := time.NewTicker(publicHomeSyncInterval)
 	go func() {
 		defer ticker.Stop()
 		for {
@@ -86,6 +87,15 @@ func (s *AnnouncementService) StartPublicHomeSyncWorker(ctx context.Context) {
 			}
 		}
 	}()
+}
+
+func (s *AnnouncementService) syncPublicCaches(ctx context.Context) {
+	if _, _, err := s.RefreshPublicHomeCache(ctx); err != nil {
+		log.Printf("public home cache refresh error: %v", err)
+	}
+	if _, _, err := s.RefreshTestimonialsCache(ctx); err != nil {
+		log.Printf("testimonials cache refresh error: %v", err)
+	}
 }
 
 func (s *AnnouncementService) queryPublicHomeFromDB() (*models.PublicHomeResponse, error) {
@@ -209,9 +219,7 @@ func (s *AnnouncementService) Create(adminID uint, req models.AnnouncementReques
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
 	}
-	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
-		log.Printf("public home cache refresh after article create error: %v", err)
-	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -239,9 +247,7 @@ func (s *AnnouncementService) Update(id uint, req models.AnnouncementRequest) (*
 	if err := s.db.Save(&item).Error; err != nil {
 		return nil, err
 	}
-	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
-		log.Printf("public home cache refresh after article update error: %v", err)
-	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -254,9 +260,7 @@ func (s *AnnouncementService) Delete(id uint) error {
 	if res.RowsAffected == 0 {
 		return ErrNotFound
 	}
-	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
-		log.Printf("public home cache refresh after article delete error: %v", err)
-	}
+	s.syncPublicCaches(context.Background())
 	return nil
 }
 
@@ -289,9 +293,7 @@ func (s *AnnouncementService) CreateTestimonial(req models.TestimonialRequest) (
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
 	}
-	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
-		log.Printf("public home cache refresh after article create error: %v", err)
-	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -314,6 +316,7 @@ func (s *AnnouncementService) UpdateTestimonial(id uint, req models.TestimonialR
 	if err := s.db.Save(&item).Error; err != nil {
 		return nil, err
 	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -326,6 +329,7 @@ func (s *AnnouncementService) DeleteTestimonial(id uint) error {
 	if res.RowsAffected == 0 {
 		return ErrNotFound
 	}
+	s.syncPublicCaches(context.Background())
 	return nil
 }
 
@@ -349,9 +353,7 @@ func (s *AnnouncementService) CreateFAQ(req models.FAQRequest) (*models.FAQ, err
 	if err := s.db.Create(&item).Error; err != nil {
 		return nil, err
 	}
-	if _, _, err := s.RefreshPublicHomeCache(context.Background()); err != nil {
-		log.Printf("public home cache refresh after article create error: %v", err)
-	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -371,6 +373,7 @@ func (s *AnnouncementService) UpdateFAQ(id uint, req models.FAQRequest) (*models
 	if err := s.db.Save(&item).Error; err != nil {
 		return nil, err
 	}
+	s.syncPublicCaches(context.Background())
 	return &item, nil
 }
 
@@ -383,5 +386,6 @@ func (s *AnnouncementService) DeleteFAQ(id uint) error {
 	if res.RowsAffected == 0 {
 		return ErrNotFound
 	}
+	s.syncPublicCaches(context.Background())
 	return nil
 }
