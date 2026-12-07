@@ -38,6 +38,7 @@ export function ExamResultPage() {
 
   const subtests = data.subtest_scores || {};
   const isPassed = typeof subtests.is_passed === 'boolean' ? subtests.is_passed : null;
+  const subtestDetails = data.subtest_details || [];
   const subtestEntries = Object.entries(subtests).filter(([k]) => k !== 'is_passed');
 
   return (
@@ -79,21 +80,71 @@ export function ExamResultPage() {
           <div className="flex items-center gap-4 rounded-2xl bg-blue-50 px-6 py-4">
             <Award className="h-10 w-10 text-blue-600" />
             <div>
-              <p className="text-xs font-semibold uppercase text-blue-700">Total Skor</p>
-              <p className="text-3xl font-extrabold text-blue-900">{data.total_score}</p>
+              <p className="text-xs font-semibold uppercase text-blue-700">Total Poin</p>
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-3xl font-extrabold text-blue-900">{data.total_score}</p>
+                {typeof data.max_total_score === 'number' && data.max_total_score > 0 && (
+                  <span className="text-sm font-semibold text-blue-700">
+                    / {data.max_total_score}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-[11px] font-medium text-blue-700/80">
+                Akumulasi poin seluruh sub bab
+              </p>
             </div>
           </div>
         </div>
 
-        {subtestEntries.length > 0 && (
-          <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-4">
-            {subtestEntries.map(([key, val]) => (
-              <div key={key} className="rounded-2xl bg-slate-50 p-4 text-center">
-                <p className="text-xs font-semibold uppercase text-slate-500">{key}</p>
-                <p className="mt-1 text-xl font-extrabold text-slate-900">{String(val)}</p>
-              </div>
-            ))}
+        {subtestDetails.length > 0 ? (
+          <div className="mt-6 border-t border-slate-100 pt-6">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+              Rincian Poin per Sub Bab
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {subtestDetails.map((sub) => (
+                <div
+                  key={sub.sub_category}
+                  className="rounded-2xl border border-slate-200/80 bg-slate-50 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase text-slate-600">{sub.sub_category}</p>
+                    {typeof sub.is_passed === 'boolean' && (
+                      <Badge variant={sub.is_passed ? 'green' : 'red'}>
+                        {sub.is_passed ? 'Lulus' : 'Belum Lulus'}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <p className="text-2xl font-extrabold text-slate-900">{sub.score}</p>
+                    <span className="text-xs font-semibold text-slate-500">
+                      / {sub.max_score} poin
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>
+                      Benar: <strong className="text-slate-700">{sub.correct_count}</strong> /{' '}
+                      {sub.total_questions} soal
+                    </span>
+                    {typeof sub.passing_grade === 'number' && (
+                      <span>Min. {sub.passing_grade}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+        ) : (
+          subtestEntries.length > 0 && (
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-4">
+              {subtestEntries.map(([key, val]) => (
+                <div key={key} className="rounded-2xl bg-slate-50 p-4 text-center">
+                  <p className="text-xs font-semibold uppercase text-slate-500">{key}</p>
+                  <p className="mt-1 text-xl font-extrabold text-slate-900">{String(val)}</p>
+                </div>
+              ))}
+            </div>
+          )
         )}
       </div>
 
@@ -123,14 +174,18 @@ export function ExamResultPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {!item.selected_option_id ? (
-                    <Badge variant="slate">Tidak Dijawab (0)</Badge>
+                    <Badge variant="slate">Tidak Dijawab (0 poin)</Badge>
                   ) : isCorrect ? (
                     <Badge variant="green">
-                      <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Benar (+{item.earned_score})
+                      <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Benar (+{item.earned_score} poin)
+                    </Badge>
+                  ) : item.earned_score > 0 ? (
+                    <Badge variant="amber">
+                      <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Poin (+{item.earned_score})
                     </Badge>
                   ) : (
                     <Badge variant="red">
-                      <XCircle className="mr-1 h-3.5 w-3.5" /> Salah (+{item.earned_score})
+                      <XCircle className="mr-1 h-3.5 w-3.5" /> Salah (0 poin)
                     </Badge>
                   )}
                 </div>

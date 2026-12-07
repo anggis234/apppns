@@ -246,16 +246,31 @@ type ExamResultQuestionDTO struct {
 	EarnedScore      int      `json:"earned_score"`
 }
 
+// SubtestResultDTO summarizes points, question counts, and optional passing grade for a single sub-category.
+type SubtestResultDTO struct {
+	SubCategory    string `json:"sub_category"`
+	Score          int    `json:"score"`
+	MaxScore       int    `json:"max_score"`
+	CorrectCount   int    `json:"correct_count"`
+	AnsweredCount  int    `json:"answered_count"`
+	TotalQuestions int    `json:"total_questions"`
+	PassingGrade   *int   `json:"passing_grade,omitempty"`
+	IsPassed       *bool  `json:"is_passed,omitempty"`
+}
+
 // ExamResultResponse returns the final score breakdown, passing grade status, and question discussions.
 type ExamResultResponse struct {
-	AttemptID     uint                    `json:"attempt_id"`
-	PackageID     uint                    `json:"package_id"`
-	Status        string                  `json:"status"`
-	StartedAt     time.Time               `json:"started_at"`
-	FinishedAt    *time.Time              `json:"finished_at"`
-	TotalScore    float64                 `json:"total_score"`
-	SubtestScores map[string]interface{}  `json:"subtest_scores"`
-	Questions     []ExamResultQuestionDTO `json:"questions"`
+	AttemptID      uint                    `json:"attempt_id"`
+	PackageID      uint                    `json:"package_id"`
+	ScoringType    string                  `json:"scoring_type"`
+	Status         string                  `json:"status"`
+	StartedAt      time.Time               `json:"started_at"`
+	FinishedAt     *time.Time              `json:"finished_at"`
+	TotalScore     float64                 `json:"total_score"`
+	MaxTotalScore  int                     `json:"max_total_score"`
+	SubtestScores  map[string]interface{}  `json:"subtest_scores"`
+	SubtestDetails []SubtestResultDTO      `json:"subtest_details"`
+	Questions      []ExamResultQuestionDTO `json:"questions"`
 }
 
 // QuestionImportPreviewItemDTO represents a parsed question in an import batch awaiting confirmation.

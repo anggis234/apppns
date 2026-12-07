@@ -220,14 +220,28 @@ export interface ExamResultQuestion {
   earned_score: number;
 }
 
+export interface SubtestResult {
+  sub_category: string;
+  score: number;
+  max_score: number;
+  correct_count: number;
+  answered_count: number;
+  total_questions: number;
+  passing_grade?: number;
+  is_passed?: boolean;
+}
+
 export interface ExamResultResponse {
   attempt_id: number;
   package_id: number;
+  scoring_type?: string;
   status: string;
   started_at: string;
   finished_at?: string | null;
   total_score: number;
+  max_total_score?: number;
   subtest_scores?: Record<string, unknown>;
+  subtest_details?: SubtestResult[];
   questions: ExamResultQuestion[];
 }
 

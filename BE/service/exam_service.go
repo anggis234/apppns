@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -301,10 +302,17 @@ func (s *ExamService) SubmitExam(ctx context.Context, userID, attemptID uint, sk
 		return nil, err
 	}
 
+	scoringType := models.ScoringStandard
+	if attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType != "" {
+		scoringType = attempt.Enrollment.Package.ScoringType
+	}
+
 	optionByID := make(map[uint]models.QuestionOption)
 	questionByID := make(map[uint]models.Question, len(questions))
+	subtestInt := make(map[string]int)
 	for _, q := range questions {
 		questionByID[q.ID] = q
+		subtestInt[normalizeSubCategory(q.SubCategory)] = 0
 		for _, opt := range q.Options {
 			optionByID[opt.ID] = opt
 		}
@@ -316,7 +324,6 @@ func (s *ExamService) SubmitExam(ctx context.Context, userID, attemptID uint, sk
 	}
 
 	userAnswers := make([]models.UserAnswer, 0, len(rawAnswers))
-	subtestInt := make(map[string]int)
 	totalScore := 0.0
 
 	for qIDStr, valStr := range rawAnswers {
@@ -344,19 +351,9 @@ func (s *ExamService) SubmitExam(ctx context.Context, userID, attemptID uint, sk
 
 		if redisVal.SelectedOptionID != nil {
 			if opt, ok := optionByID[*redisVal.SelectedOptionID]; ok && opt.QuestionID == qID {
-				earned := opt.ScoreWeight
-				if earned == 0 && opt.IsCorrect {
-					if attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType == models.ScoringSKDCPNS {
-						earned = 5
-					} else {
-						earned = 1
-					}
-				}
+				earned := calculateOptionEarnedScore(opt, scoringType)
 				totalScore += float64(earned)
-				subCat := strings.ToUpper(strings.TrimSpace(q.SubCategory))
-				if subCat == "" {
-					subCat = "GENERAL"
-				}
+				subCat := normalizeSubCategory(q.SubCategory)
 				subtestInt[subCat] += earned
 			}
 		}
@@ -366,7 +363,7 @@ func (s *ExamService) SubmitExam(ctx context.Context, userID, attemptID uint, sk
 	for k, v := range subtestInt {
 		subtestPayload[k] = v
 	}
-	if attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType == models.ScoringSKDCPNS {
+	if scoringType == models.ScoringSKDCPNS {
 		subtestPayload["is_passed"] = subtestInt["TWK"] >= 65 && subtestInt["TIU"] >= 80 && subtestInt["TKP"] >= 166
 	}
 
@@ -432,57 +429,25 @@ func (s *ExamService) GetResult(userID, attemptID uint) (*models.ExamResultRespo
 		return nil, err
 	}
 
-	answerByQ := make(map[uint]models.UserAnswer, len(answers))
-	for _, a := range answers {
-		answerByQ[a.QuestionID] = a
+	scoringType := models.ScoringStandard
+	if attempt.Enrollment != nil && attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType != "" {
+		scoringType = attempt.Enrollment.Package.ScoringType
 	}
 
-	resultQuestions := make([]models.ExamResultQuestionDTO, 0, len(questions))
-	for _, q := range questions {
-		ans, hasAns := answerByQ[q.ID]
-		var selectedID *uint
-		isFlagged := false
-		earned := 0
-
-		if hasAns {
-			selectedID = ans.SelectedOptionID
-			isFlagged = ans.IsFlagged
-			if selectedID != nil {
-				for _, opt := range q.Options {
-					if opt.ID == *selectedID {
-						if opt.ScoreWeight > 0 {
-							earned = opt.ScoreWeight
-						} else if opt.IsCorrect {
-							earned = 1
-						}
-						break
-					}
-				}
-			}
-		}
-
-		resultQuestions = append(resultQuestions, models.ExamResultQuestionDTO{
-			Question:         q,
-			SelectedOptionID: selectedID,
-			IsFlagged:        isFlagged,
-			EarnedScore:      earned,
-		})
-	}
-
-	subtestScores := make(map[string]interface{})
-	if len(attempt.SubtestScores) > 0 {
-		_ = json.Unmarshal(attempt.SubtestScores, &subtestScores)
-	}
+	resultQuestions, totalScore, maxTotalScore, subtestScores, subtestDetails := buildExamResultBreakdown(questions, answers, scoringType)
 
 	return &models.ExamResultResponse{
-		AttemptID:     attempt.ID,
-		PackageID:     attempt.Enrollment.PackageID,
-		Status:        attempt.Status,
-		StartedAt:     attempt.StartedAt,
-		FinishedAt:    attempt.FinishedAt,
-		TotalScore:    attempt.TotalScore,
-		SubtestScores: subtestScores,
-		Questions:     resultQuestions,
+		AttemptID:      attempt.ID,
+		PackageID:      attempt.Enrollment.PackageID,
+		ScoringType:    scoringType,
+		Status:         attempt.Status,
+		StartedAt:      attempt.StartedAt,
+		FinishedAt:     attempt.FinishedAt,
+		TotalScore:     totalScore,
+		MaxTotalScore:  maxTotalScore,
+		SubtestScores:  subtestScores,
+		SubtestDetails: subtestDetails,
+		Questions:      resultQuestions,
 	}, nil
 }
 
@@ -522,7 +487,7 @@ func (s *ExamService) processExpiredAttempts(ctx context.Context) {
 
 func (s *ExamService) loadOwnedAttempt(attemptID, userID uint) (*models.ExamAttempt, error) {
 	var attempt models.ExamAttempt
-	if err := s.db.Preload("Enrollment").First(&attempt, attemptID).Error; err != nil {
+	if err := s.db.Preload("Enrollment.Package").First(&attempt, attemptID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrNotFound
 		}
@@ -532,4 +497,159 @@ func (s *ExamService) loadOwnedAttempt(attemptID, userID uint) (*models.ExamAtte
 		return nil, ErrForbidden
 	}
 	return &attempt, nil
+}
+
+func normalizeSubCategory(subCat string) string {
+	normalized := strings.ToUpper(strings.TrimSpace(subCat))
+	if normalized == "" {
+		return "GENERAL"
+	}
+	return normalized
+}
+
+func calculateOptionEarnedScore(opt models.QuestionOption, scoringType string) int {
+	if opt.ScoreWeight > 0 {
+		return opt.ScoreWeight
+	}
+	if opt.IsCorrect {
+		if scoringType == models.ScoringSKDCPNS {
+			return 5
+		}
+		return 1
+	}
+	return 0
+}
+
+func calculateQuestionMaxScore(q models.Question, scoringType string) int {
+	maxScore := 0
+	for _, opt := range q.Options {
+		if score := calculateOptionEarnedScore(opt, scoringType); score > maxScore {
+			maxScore = score
+		}
+	}
+	return maxScore
+}
+
+func skdPassingGrade(subCat string) (int, bool) {
+	switch subCat {
+	case "TWK":
+		return 65, true
+	case "TIU":
+		return 80, true
+	case "TKP":
+		return 166, true
+	default:
+		return 0, false
+	}
+}
+
+func buildExamResultBreakdown(
+	questions []models.Question,
+	answers []models.UserAnswer,
+	scoringType string,
+) ([]models.ExamResultQuestionDTO, float64, int, map[string]interface{}, []models.SubtestResultDTO) {
+	answerByQ := make(map[uint]models.UserAnswer, len(answers))
+	for _, a := range answers {
+		answerByQ[a.QuestionID] = a
+	}
+
+	resultQuestions := make([]models.ExamResultQuestionDTO, 0, len(questions))
+	subtestAgg := make(map[string]*models.SubtestResultDTO)
+	totalPoints := 0
+	maxTotalPoints := 0
+
+	for _, q := range questions {
+		subCat := normalizeSubCategory(q.SubCategory)
+		agg, exists := subtestAgg[subCat]
+		if !exists {
+			agg = &models.SubtestResultDTO{SubCategory: subCat}
+			subtestAgg[subCat] = agg
+		}
+
+		qMax := calculateQuestionMaxScore(q, scoringType)
+		agg.TotalQuestions++
+		agg.MaxScore += qMax
+		maxTotalPoints += qMax
+
+		ans, hasAns := answerByQ[q.ID]
+		var selectedID *uint
+		isFlagged := false
+		earned := 0
+
+		if hasAns {
+			selectedID = ans.SelectedOptionID
+			isFlagged = ans.IsFlagged
+			if selectedID != nil {
+				agg.AnsweredCount++
+				for _, opt := range q.Options {
+					if opt.ID == *selectedID {
+						earned = calculateOptionEarnedScore(opt, scoringType)
+						if opt.IsCorrect {
+							agg.CorrectCount++
+						}
+						break
+					}
+				}
+			}
+		}
+
+		agg.Score += earned
+		totalPoints += earned
+
+		resultQuestions = append(resultQuestions, models.ExamResultQuestionDTO{
+			Question:         q,
+			SelectedOptionID: selectedID,
+			IsFlagged:        isFlagged,
+			EarnedScore:      earned,
+		})
+	}
+
+	subtestScores := make(map[string]interface{}, len(subtestAgg)+1)
+	subtestDetails := make([]models.SubtestResultDTO, 0, len(subtestAgg))
+	for subCat, agg := range subtestAgg {
+		subtestScores[subCat] = agg.Score
+		if scoringType == models.ScoringSKDCPNS {
+			if pg, ok := skdPassingGrade(subCat); ok {
+				pgVal := pg
+				passedVal := agg.Score >= pgVal
+				agg.PassingGrade = &pgVal
+				agg.IsPassed = &passedVal
+			}
+		}
+		subtestDetails = append(subtestDetails, *agg)
+	}
+
+	if scoringType == models.ScoringSKDCPNS {
+		twkScore := 0
+		tiuScore := 0
+		tkpScore := 0
+		if agg, ok := subtestAgg["TWK"]; ok {
+			twkScore = agg.Score
+		}
+		if agg, ok := subtestAgg["TIU"]; ok {
+			tiuScore = agg.Score
+		}
+		if agg, ok := subtestAgg["TKP"]; ok {
+			tkpScore = agg.Score
+		}
+		subtestScores["is_passed"] = twkScore >= 65 && tiuScore >= 80 && tkpScore >= 166
+	}
+
+	sortSubtestDetails(subtestDetails)
+	return resultQuestions, float64(totalPoints), maxTotalPoints, subtestScores, subtestDetails
+}
+
+func sortSubtestDetails(details []models.SubtestResultDTO) {
+	order := map[string]int{"TWK": 1, "TIU": 2, "TKP": 3}
+	sort.Slice(details, func(i, j int) bool {
+		oi, oki := order[details[i].SubCategory]
+		oj, okj := order[details[j].SubCategory]
+		if oki && okj {
+			return oi < oj
+		}
+		if oki != okj {
+			return oki
+		}
+		return details[i].SubCategory < details[j].SubCategory
+	})
 }
