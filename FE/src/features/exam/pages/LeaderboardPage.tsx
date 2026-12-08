@@ -6,6 +6,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Badge } from '@/shared/components/Badge';
+import { Seo } from '@/shared/components/Seo';
 import { formatDateTime } from '@/shared/utils/formatters';
 
 export function LeaderboardPage() {
@@ -19,6 +20,7 @@ export function LeaderboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo title="Peringkat Nasional" noIndex />
       <Link
         to="/dashboard"
         className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600"

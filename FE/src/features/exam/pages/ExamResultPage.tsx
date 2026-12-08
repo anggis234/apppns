@@ -13,6 +13,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
+import { Seo } from '@/shared/components/Seo';
 import { formatDateTime } from '@/shared/utils/formatters';
 
 export function ExamResultPage() {
@@ -43,6 +44,7 @@ export function ExamResultPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo title="Hasil Ujian" noIndex />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/dashboard"

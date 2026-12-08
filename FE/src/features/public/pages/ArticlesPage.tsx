@@ -7,6 +7,7 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Badge } from '@/shared/components/Badge';
 import { stripArticleImageSyntax } from '@/shared/components/ArticleContent';
+import { Seo } from '@/shared/components/Seo';
 import { formatDate } from '@/shared/utils/formatters';
 
 export function ArticlesPage() {
@@ -17,6 +18,19 @@ export function ArticlesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo
+        title="Artikel & Pengumuman Seleksi Nasional"
+        description="Informasi jadwal resmi seleksi CPNS, SNBT, PPPK, dan BUMN, tips belajar efektif, serta strategi menaklukkan soal CAT."
+        canonicalPath="/artikel"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Blog',
+          name: 'Artikel & Pengumuman Jadi Negri',
+          description:
+            'Informasi jadwal resmi seleksi pemerintah, tips belajar, dan panduan ujian CPNS, SNBT, PPPK, dan BUMN.',
+          inLanguage: 'id-ID',
+        }}
+      />
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold text-slate-900">Artikel & Pengumuman</h1>
         <p className="mt-1 text-sm text-slate-500">

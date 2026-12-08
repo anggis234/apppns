@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { Logo } from './Logo';
+import { Seo } from './Seo';
 
 const adminLinks = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -31,6 +32,7 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-100">
+      <Seo title="Admin CMS" noIndex />
       <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
           <Logo size="sm" subtitle="Admin" />

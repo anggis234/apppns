@@ -18,6 +18,7 @@ import { participantApi, type SaveAnswerPayload } from '@/features/participant/a
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/Button';
+import { Seo } from '@/shared/components/Seo';
 import { formatCountdown } from '@/shared/utils/formatters';
 
 interface LocalAnswer {
@@ -231,6 +232,7 @@ export function ExamRunnerPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col">
+      <Seo title="Ruang Ujian CAT" noIndex />
       {/* Sticky Exam Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-xs">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

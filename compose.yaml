@@ -79,6 +79,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-152984051734-t4riia3ooj8nunv18sau71aq717hkelr.apps.googleusercontent.com}
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
     container_name: jadinegri-caddy
     restart: unless-stopped
     ports:

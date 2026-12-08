@@ -16,6 +16,7 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
+import { Seo } from '@/shared/components/Seo';
 import { formatDateTime } from '@/shared/utils/formatters';
 
 export function MyTryoutsPage() {
@@ -48,6 +49,7 @@ export function MyTryoutsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo title="Paket Tryout Saya" noIndex />
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Paket Tryout Saya</h1>

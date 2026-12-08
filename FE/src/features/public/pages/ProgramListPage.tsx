@@ -7,6 +7,7 @@ import { ProgramCard } from '../components/ProgramCard';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { Seo } from '@/shared/components/Seo';
 
 export function ProgramListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -43,8 +44,28 @@ export function ProgramListPage() {
     setSearchParams(next);
   };
 
+  const activeCatObj = categoriesQuery.data?.find((c) => c.slug === activeCategory);
+  const pageTitle = activeCatObj
+    ? `Paket Tryout ${activeCatObj.name}`
+    : activeSearch
+      ? `Cari Tryout: ${activeSearch}`
+      : 'Katalog Paket Tryout CPNS, SNBT, PPPK & BUMN';
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo
+        title={pageTitle}
+        description="Jelajahi katalog lengkap paket tryout dan simulasi CAT online untuk persiapan CPNS, SNBT, PPPK, dan BUMN lengkap dengan passing grade dan pembahasan."
+        canonicalPath="/program"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: pageTitle,
+          description:
+            'Katalog paket tryout dan simulasi CAT online untuk seleksi nasional CPNS, SNBT, PPPK, dan BUMN.',
+          inLanguage: 'id-ID',
+        }}
+      />
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Katalog Paket Tryout</h1>

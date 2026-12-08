@@ -18,6 +18,7 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { stripArticleImageSyntax } from '@/shared/components/ArticleContent';
+import { Seo } from '@/shared/components/Seo';
 import { formatDate } from '@/shared/utils/formatters';
 
 export function HomePage() {
@@ -28,8 +29,44 @@ export function HomePage() {
     queryFn: publicApi.getHome,
   });
 
+  const homeJsonLd: Array<Record<string, unknown>> = [];
+  if (data?.faqs?.length) {
+    homeJsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: data.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+  if (data?.featured_packages?.length) {
+    homeJsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Paket Tryout Unggulan Jadi Negri',
+      itemListElement: data.featured_packages.map((pkg, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: pkg.title,
+        url: `/program/${pkg.slug || pkg.id}`,
+      })),
+    });
+  }
+
   return (
     <div>
+      <Seo
+        title="Jadi Negri — Platform Bimbel & Tryout Seleksi Nasional (CPNS, SNBT, PPPK, BUMN)"
+        noSuffix
+        description="Taklukkan ujian CPNS, SNBT, PPPK, dan BUMN dengan simulasi CAT BKN real-time 100 menit, auto-save tahan gangguan koneksi, penilaian passing grade akurat, peringkat nasional, dan pembahasan lengkap."
+        canonicalPath="/"
+        jsonLd={homeJsonLd.length > 0 ? homeJsonLd : undefined}
+      />
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 py-16 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

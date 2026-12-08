@@ -4,6 +4,7 @@ import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { Badge } from '@/shared/components/Badge';
+import { Seo } from '@/shared/components/Seo';
 import { formatDate } from '@/shared/utils/formatters';
 
 export function ProfilePage() {
@@ -22,6 +23,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo title="Profil Akun" noIndex />
       <h1 className="mb-6 text-3xl font-extrabold text-slate-900">Profil Akun</h1>
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

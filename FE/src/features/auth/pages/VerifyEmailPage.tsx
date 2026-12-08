@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { authApi } from '../api/authApi';
 import { Button } from '@/shared/components/Button';
+import { Seo } from '@/shared/components/Seo';
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
@@ -33,6 +34,7 @@ export function VerifyEmailPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+      <Seo title="Verifikasi Email" noIndex />
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
         {status === 'loading' && (
           <>

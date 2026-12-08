@@ -8,6 +8,7 @@ import { registerSchema, type RegisterFormValues } from '../schemas/authSchema';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { Button } from '@/shared/components/Button';
 import { Logo } from '@/shared/components/Logo';
+import { Seo } from '@/shared/components/Seo';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import type { AuthResponse } from '@/types/api';
 
@@ -109,6 +110,7 @@ export function RegisterPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+      <Seo title="Daftar Akun" noIndex />
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 text-center">
           <div className="mb-3 flex justify-center">

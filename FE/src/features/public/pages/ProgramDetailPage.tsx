@@ -20,6 +20,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
+import { Seo } from '@/shared/components/Seo';
 import { formatRupiah, getScoringLabel } from '@/shared/utils/formatters';
 
 export function ProgramDetailPage() {
@@ -84,9 +85,51 @@ export function ProgramDetailPage() {
   }
 
   const effectivePrice = pkg.is_free ? 0 : (pkg.discount_price ?? pkg.original_price);
+  const canonicalSlug = `/program/${pkg.slug || pkg.id}`;
+
+  const programJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: pkg.title,
+      description:
+        pkg.description ||
+        `Simulasi CAT dan latihan soal ${pkg.title} di Jadi Negri lengkap dengan pembahasan dan peringkat nasional.`,
+      provider: {
+        '@type': 'EducationalOrganization',
+        name: 'Jadi Negri',
+      },
+      inLanguage: 'id-ID',
+      offers: {
+        '@type': 'Offer',
+        price: effectivePrice,
+        priceCurrency: 'IDR',
+        availability: 'https://schema.org/InStock',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: '/' },
+        { '@type': 'ListItem', position: 2, name: 'Program Tryout', item: '/program' },
+        { '@type': 'ListItem', position: 3, name: pkg.title, item: canonicalSlug },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <Seo
+        title={pkg.title}
+        description={
+          pkg.description ||
+          `Ikuti simulasi CAT ${pkg.title} (${pkg.duration_minutes} menit) di Jadi Negri dengan penilaian passing grade akurat dan pembahasan lengkap.`
+        }
+        canonicalPath={canonicalSlug}
+        ogType="product"
+        jsonLd={programJsonLd}
+      />
       <Link
         to="/program"
         className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600"

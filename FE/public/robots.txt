@@ -1,0 +1,37 @@
+# Robots.txt for Jadi Negri
+# Allow Google, Bing, and AI Search / Assistant crawlers on public pages
+
+User-agent: *
+Allow: /
+Allow: /program
+Allow: /artikel
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profil
+Disallow: /ujian
+Disallow: /tryouts
+Disallow: /masuk
+Disallow: /daftar
+Disallow: /verifikasi-email
+
+# AI Search & Retrieval Bots
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: /sitemap.xml
