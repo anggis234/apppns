@@ -5,11 +5,8 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   Newspaper,
-  ShieldCheck,
-  Timer,
 } from 'lucide-react';
 import { publicApi } from '../api/publicApi';
 import { ProgramCard } from '../components/ProgramCard';
@@ -100,17 +97,6 @@ export function HomePage() {
                     Daftar Akun Gratis
                   </Button>
                 </Link>
-              </div>
-              <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-blue-100">
-                <span className="inline-flex items-center gap-2">
-                  <Timer className="h-4 w-4 text-amber-300" /> Timer Server Akurat
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-amber-300" /> Auto-Save Redis
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-amber-300" /> Pembahasan Lengkap
-                </span>
               </div>
             </div>
 
