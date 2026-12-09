@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpenCheck, FileText, FolderKanban, PieChart as PieIcon, Users, Wallet } from 'lucide-react';
+import { BookOpenCheck, FileText, FolderKanban, PieChart as PieIcon, UserCog, Users, Wallet } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import type { Enrollment } from '@/types/api';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
@@ -55,13 +55,21 @@ export function AdminDashboardPage() {
     queryKey: ['admin-articles-count'],
     queryFn: () => adminApi.listArticles({ page: 1, limit: 1 }),
   });
+  const users = useQuery({
+    queryKey: ['admin-users-count'],
+    queryFn: () => adminApi.listUsers({ page: 1, limit: 1 }),
+  });
   const enrollments = useQuery({
     queryKey: ['admin-enrollments-all'],
     queryFn: fetchAllEnrollments,
   });
 
   const isLoading =
-    categories.isLoading || packages.isLoading || articles.isLoading || enrollments.isLoading;
+    categories.isLoading ||
+    packages.isLoading ||
+    articles.isLoading ||
+    users.isLoading ||
+    enrollments.isLoading;
 
   const enrollmentList = enrollments.data ?? [];
 
@@ -162,6 +170,13 @@ export function AdminDashboardPage() {
       color: 'bg-amber-50 text-amber-600',
     },
     {
+      label: 'User Terdaftar',
+      value: users.data?.total_items ?? 0,
+      to: '/admin/users',
+      icon: UserCog,
+      color: 'bg-indigo-50 text-indigo-600',
+    },
+    {
       label: 'Artikel & Info',
       value: articles.data?.total_items ?? 0,
       to: '/admin/artikel',
@@ -184,7 +199,7 @@ export function AdminDashboardPage() {
       ) : (
         <>
           {/* Summary Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
             {stats.map((s) => {
               const Icon = s.icon;
               return (

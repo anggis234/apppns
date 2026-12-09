@@ -159,3 +159,59 @@ func (ctrl *AuthController) Me(c *gin.Context) {
 	utils.RespondJSON(c, http.StatusOK, "ok", user)
 }
 
+// ListUsers godoc
+// @Summary      List registered users (Admin)
+// @Tags         Admin - Users
+// @Produce      json
+// @Security     BearerAuth
+// @Param        page    query     int     false  "Page number"     default(1)
+// @Param        limit   query     int     false  "Items per page"  default(20)
+// @Param        role    query     string  false  "Filter by role (admin|participant)"
+// @Param        status  query     string  false  "Filter by status (active|inactive)"
+// @Param        search  query     string  false  "Search by name or email"
+// @Success      200     {object}  models.APIResponse{data=models.PaginatedResponse}
+// @Router       /api/v1/admin/users [get]
+func (ctrl *AuthController) ListUsers(c *gin.Context) {
+	page, limit := utils.ParsePaginationParams(c, 20)
+	res, err := ctrl.authService.ListUsers(page, limit, c.Query("role"), c.Query("status"), c.Query("search"))
+	if err != nil {
+		handleServiceError(c, err)
+		return
+	}
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
+}
+
+// UpdateUserStatus godoc
+// @Summary      Activate or deactivate user account (Admin)
+// @Tags         Admin - Users
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id       path      int                             true  "User ID"
+// @Param        request  body      models.UpdateUserStatusRequest  true  "Status payload"
+// @Success      200      {object}  models.APIResponse{data=models.User}
+// @Failure      400      {object}  models.APIResponse
+// @Failure      404      {object}  models.APIResponse
+// @Router       /api/v1/admin/users/{id}/status [patch]
+func (ctrl *AuthController) UpdateUserStatus(c *gin.Context) {
+	targetID, err := utils.ParseUintParam(c, "id")
+	if err != nil {
+		utils.RespondError(c, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	var req models.UpdateUserStatusRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.RespondError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	adminID := middleware.CurrentUserID(c)
+	user, err := ctrl.authService.UpdateUserStatus(adminID, targetID, *req.IsActive)
+	if err != nil {
+		handleServiceError(c, err)
+		return
+	}
+	utils.RespondJSON(c, http.StatusOK, "user status updated", user)
+}
+

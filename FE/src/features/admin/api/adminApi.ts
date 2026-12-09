@@ -13,6 +13,7 @@ import type {
   StudyMaterial,
   Testimonial,
   TryoutPackage,
+  User,
 } from '@/types/api';
 
 export const adminApi = {
@@ -85,6 +86,17 @@ export const adminApi = {
     ),
   updateEnrollmentStatus: (id: number, status: EnrollmentStatus) =>
     unwrap<Enrollment>(httpClient.patch(ENDPOINTS.ADMIN_ENROLLMENT_STATUS(id), { status })),
+
+  // Users
+  listUsers: (params?: {
+    page?: number;
+    limit?: number;
+    role?: string;
+    status?: string;
+    search?: string;
+  }) => unwrap<PaginatedResponse<User>>(httpClient.get(ENDPOINTS.ADMIN_USERS, { params })),
+  updateUserStatus: (id: number, is_active: boolean) =>
+    unwrap<User>(httpClient.patch(ENDPOINTS.ADMIN_USER_STATUS(id), { is_active })),
 
   // Articles
   listArticles: (params?: { page?: number; limit?: number }) =>

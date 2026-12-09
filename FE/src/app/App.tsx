@@ -27,6 +27,7 @@ import { AdminCategoriesPage } from '@/features/admin/pages/AdminCategoriesPage'
 import { AdminPackagesPage } from '@/features/admin/pages/AdminPackagesPage';
 import { AdminQuestionsPage } from '@/features/admin/pages/AdminQuestionsPage';
 import { AdminEnrollmentsPage } from '@/features/admin/pages/AdminEnrollmentsPage';
+import { AdminUsersPage } from '@/features/admin/pages/AdminUsersPage';
 import { AdminArticlesPage } from '@/features/admin/pages/AdminArticlesPage';
 import { AdminMaterialsPage } from '@/features/admin/pages/AdminMaterialsPage';
 import { AdminTestimonialsPage } from '@/features/admin/pages/AdminTestimonialsPage';
@@ -82,6 +83,7 @@ export function App() {
               <Route path="paket" element={<AdminPackagesPage />} />
               <Route path="paket/:packageId/soal" element={<AdminQuestionsPage />} />
               <Route path="pendaftar" element={<AdminEnrollmentsPage />} />
+              <Route path="users" element={<AdminUsersPage />} />
               <Route path="artikel" element={<AdminArticlesPage />} />
               <Route path="materi" element={<AdminMaterialsPage />} />
               <Route path="testimoni" element={<AdminTestimonialsPage />} />

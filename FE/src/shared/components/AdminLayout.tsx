@@ -12,6 +12,7 @@ import {
   Menu,
   MessageSquareQuote,
   Tag,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ const adminLinks = [
   { to: '/admin/kategori', label: 'Kategori Ujian', icon: FolderKanban },
   { to: '/admin/paket', label: 'Paket & Bank Soal', icon: BookOpenCheck },
   { to: '/admin/pendaftar', label: 'Pendaftar', icon: Users },
+  { to: '/admin/users', label: 'User', icon: UserCog },
   { to: '/admin/materi', label: 'Materi Belajar', icon: BookOpen },
   { to: '/admin/artikel', label: 'Artikel & Info', icon: FileText },
   { to: '/admin/testimoni', label: 'Testimoni', icon: MessageSquareQuote },

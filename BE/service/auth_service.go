@@ -285,3 +285,60 @@ func (s *AuthService) GoogleLogin(idToken string) (*models.AuthResponse, error) 
 	}, nil
 }
 
+// ListUsers returns paginated registered users with optional role, status, and search filters.
+func (s *AuthService) ListUsers(page, limit int, role, status, search string) (*models.PaginatedResponse, error) {
+	page, limit = utils.NormalizePagination(page, limit, 20)
+
+	query := s.db.Model(&models.User{})
+	if r := strings.TrimSpace(role); r != "" {
+		query = query.Where("role = ?", r)
+	}
+	switch strings.TrimSpace(status) {
+	case "active":
+		query = query.Where("is_active = ?", true)
+	case "inactive":
+		query = query.Where("is_active = ?", false)
+	}
+	if q := strings.TrimSpace(search); q != "" {
+		like := "%" + q + "%"
+		query = query.Where("full_name ILIKE ? OR email ILIKE ?", like, like)
+	}
+
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		return nil, err
+	}
+
+	var users []models.User
+	offset := (page - 1) * limit
+	if err := query.Order("created_at DESC, id DESC").
+		Limit(limit).Offset(offset).
+		Find(&users).Error; err != nil {
+		return nil, err
+	}
+
+	res := utils.BuildPaginatedResponse(users, page, limit, total)
+	return &res, nil
+}
+
+// UpdateUserStatus activates or deactivates a user account.
+func (s *AuthService) UpdateUserStatus(adminID, targetUserID uint, isActive bool) (*models.User, error) {
+	if adminID == targetUserID && !isActive {
+		return nil, fmt.Errorf("%w: tidak dapat menonaktifkan akun Anda sendiri", ErrBadRequest)
+	}
+
+	var user models.User
+	if err := s.db.First(&user, targetUserID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+
+	if err := s.db.Model(&user).Update("is_active", isActive).Error; err != nil {
+		return nil, err
+	}
+	user.IsActive = isActive
+	return &user, nil
+}
+

@@ -178,6 +178,11 @@ type UpdateEnrollmentStatusRequest struct {
 	Status string `json:"status" binding:"required,oneof=active expired revoked" example:"revoked"`
 }
 
+// UpdateUserStatusRequest is used by Admin to activate or deactivate a user account.
+type UpdateUserStatusRequest struct {
+	IsActive *bool `json:"is_active" binding:"required" example:"false"`
+}
+
 // PaymentWebhookRequest is the Phase 2 payment gateway callback payload.
 type PaymentWebhookRequest struct {
 	TransactionID     string  `json:"transaction_id" binding:"required"`

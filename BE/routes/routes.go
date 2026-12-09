@@ -165,6 +165,9 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 
 		admin.GET("/enrollments", enrollmentCtrl.ListAll)
 		admin.PATCH("/enrollments/:id/status", enrollmentCtrl.UpdateStatus)
+
+		admin.GET("/users", authCtrl.ListUsers)
+		admin.PATCH("/users/:id/status", authCtrl.UpdateUserStatus)
 	}
 
 	return r, examSvc, announcementSvc, tryoutSvc
