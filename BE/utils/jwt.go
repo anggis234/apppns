@@ -17,7 +17,7 @@ type JWTClaims struct {
 // GenerateToken creates a signed HS256 JWT token containing user_id and role.
 func GenerateToken(userID uint, role, secret string, expiryHours int) (string, error) {
 	if expiryHours <= 0 {
-		expiryHours = 24
+		expiryHours = 4
 	}
 	now := time.Now().UTC()
 	claims := JWTClaims{

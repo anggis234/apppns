@@ -68,7 +68,7 @@ func Load() Config {
 		RedisPassword:       utils.ResolveSecret("REDIS_PASSWORD", utils.GetEnv("REDIS_PASSWORD", ""), masterKey),
 		RedisDB:             utils.GetEnvInt("REDIS_DB", 0),
 		JWTSecret:           utils.ResolveSecret("JWT_SECRET", utils.GetEnv("JWT_SECRET", "change-me-in-production"), masterKey),
-		JWTExpiryHours:      utils.GetEnvInt("JWT_EXPIRY_HOURS", 24),
+		JWTExpiryHours:      utils.GetEnvInt("JWT_EXPIRY_HOURS", 4),
 		CloudinaryCloudName: utils.GetEnv("CLOUDINARY_CLOUD_NAME", ""),
 		CloudinaryAPIKey:    utils.GetEnv("CLOUDINARY_API_KEY", ""),
 		CloudinaryAPISecret: utils.ResolveSecret("CLOUDINARY_API_SECRET", utils.GetEnv("CLOUDINARY_API_SECRET", ""), masterKey),
