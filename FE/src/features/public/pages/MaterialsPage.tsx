@@ -7,6 +7,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Badge } from '@/shared/components/Badge';
+import { Pagination } from '@/shared/components/Pagination';
 import { stripArticleImageSyntax } from '@/shared/components/ArticleContent';
 import { Seo } from '@/shared/components/Seo';
 import { formatDate } from '@/shared/utils/formatters';
@@ -15,6 +16,7 @@ export function MaterialsPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | undefined>(undefined);
   const [subCategory, setSubCategory] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   const { data: categories } = useQuery({
     queryKey: ['public-categories'],
@@ -22,12 +24,14 @@ export function MaterialsPage() {
   });
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['public-materials', selectedCategoryId, subCategory, search],
+    queryKey: ['public-materials', selectedCategoryId, subCategory, search, page],
     queryFn: () =>
       publicApi.getMaterials({
         category_id: selectedCategoryId,
         sub_category: subCategory || undefined,
         search: search || undefined,
+        page,
+        limit: 12,
       }),
   });
 
@@ -53,7 +57,10 @@ export function MaterialsPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Cari materi..."
               className="w-56 rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none"
             />
@@ -61,9 +68,10 @@ export function MaterialsPage() {
 
           <select
             value={selectedCategoryId ?? ''}
-            onChange={(e) =>
-              setSelectedCategoryId(e.target.value ? Number(e.target.value) : undefined)
-            }
+            onChange={(e) => {
+              setSelectedCategoryId(e.target.value ? Number(e.target.value) : undefined);
+              setPage(1);
+            }}
             className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           >
             <option value="">Semua Kategori</option>
@@ -77,7 +85,10 @@ export function MaterialsPage() {
           <input
             type="text"
             value={subCategory}
-            onChange={(e) => setSubCategory(e.target.value)}
+            onChange={(e) => {
+              setSubCategory(e.target.value);
+              setPage(1);
+            }}
             placeholder="Sub-bab (mis. TWK)"
             className="w-40 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
@@ -86,16 +97,17 @@ export function MaterialsPage() {
 
       {isLoading && <LoadingSpinner label="Memuat materi belajar..." />}
       {isError && <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />}
-      {data && data.length === 0 && (
+      {data && data.items.length === 0 && (
         <EmptyState
           title="Belum ada materi belajar"
           description="Materi pembelajaran untuk ujian akan tampil di sini."
         />
       )}
 
-      {data && data.length > 0 && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {data.map((material) => {
+      {data && data.items.length > 0 && (
+        <>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {data.items.map((material) => {
             const excerpt = material.summary || stripArticleImageSyntax(material.content);
             return (
               <Link
@@ -137,7 +149,15 @@ export function MaterialsPage() {
               </Link>
             );
           })}
-        </div>
+          </div>
+          <Pagination
+            page={data.page}
+            totalPages={data.total_pages}
+            totalItems={data.total_items}
+            itemLabel="materi"
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

@@ -43,12 +43,13 @@ func (ctrl *MaterialController) ListPublished(c *gin.Context) {
 		categoryID = &v
 	}
 
-	items, err := ctrl.svc.ListPublished(c.Request.Context(), categoryID, c.Query("sub_category"), c.Query("search"))
+	page, limit := utils.ParsePaginationParams(c, 12)
+	res, err := ctrl.svc.ListPublished(c.Request.Context(), categoryID, c.Query("sub_category"), c.Query("search"), page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // GetPublishedBySlug godoc
@@ -77,12 +78,13 @@ func (ctrl *MaterialController) GetPublishedBySlug(c *gin.Context) {
 // @Success      200  {object}  models.APIResponse{data=[]models.StudyMaterial}
 // @Router       /api/v1/admin/materials [get]
 func (ctrl *MaterialController) ListAll(c *gin.Context) {
-	items, err := ctrl.svc.ListAll()
+	page, limit := utils.ParsePaginationParams(c, 20)
+	res, err := ctrl.svc.ListAll(page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // GetByID godoc

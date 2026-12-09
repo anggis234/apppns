@@ -8,10 +8,12 @@ import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
+import { Pagination } from '@/shared/components/Pagination';
 import { formatRupiah } from '@/shared/utils/formatters';
 
 export function AdminPackagesPage() {
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<TryoutPackage | null>(null);
   const [categoryId, setCategoryId] = useState<number>(0);
@@ -33,8 +35,8 @@ export function AdminPackagesPage() {
   });
 
   const packagesQuery = useQuery({
-    queryKey: ['admin-packages'],
-    queryFn: adminApi.listPackages,
+    queryKey: ['admin-packages', page],
+    queryFn: () => adminApi.listPackages({ page, limit: 20 }),
   });
 
   const resetForm = () => {
@@ -284,7 +286,7 @@ export function AdminPackagesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {packagesQuery.data.map((pkg) => (
+                {packagesQuery.data.items.map((pkg) => (
                   <tr key={pkg.id}>
                     <td className="px-4 py-3 font-bold text-slate-900">{pkg.title}</td>
                     <td className="px-4 py-3">
@@ -339,6 +341,15 @@ export function AdminPackagesPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="border-t border-slate-100 px-4 pb-4">
+            <Pagination
+              page={packagesQuery.data.page}
+              totalPages={packagesQuery.data.total_pages}
+              totalItems={packagesQuery.data.total_items}
+              itemLabel="paket"
+              onPageChange={setPage}
+            />
           </div>
         </div>
       )}

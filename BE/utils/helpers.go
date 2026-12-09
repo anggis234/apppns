@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"math"
 	"os"
 	"regexp"
 	"strconv"
@@ -65,5 +66,57 @@ func Slugify(input string) string {
 	s := strings.ToLower(strings.TrimSpace(input))
 	s = nonAlnumRegex.ReplaceAllString(s, "-")
 	return strings.Trim(s, "-")
+}
+
+// NormalizePagination clamps page (>= 1) and limit (1..100, defaulting to defaultLimit).
+func NormalizePagination(page, limit, defaultLimit int) (int, int) {
+	if defaultLimit <= 0 || defaultLimit > 100 {
+		defaultLimit = 20
+	}
+	if page <= 0 {
+		page = 1
+	}
+	if limit <= 0 || limit > 100 {
+		limit = defaultLimit
+	}
+	return page, limit
+}
+
+// ParsePaginationParams reads page and limit query parameters with safe bounds.
+func ParsePaginationParams(c *gin.Context, defaultLimit int) (int, int) {
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", strconv.Itoa(defaultLimit)))
+	return NormalizePagination(page, limit, defaultLimit)
+}
+
+// BuildPaginatedResponse constructs a standardized PaginatedResponse.
+func BuildPaginatedResponse(items interface{}, page, limit int, total int64) models.PaginatedResponse {
+	page, limit = NormalizePagination(page, limit, limit)
+	totalPages := 0
+	if total > 0 {
+		totalPages = int(math.Ceil(float64(total) / float64(limit)))
+	}
+	return models.PaginatedResponse{
+		Items:      items,
+		Page:       page,
+		Limit:      limit,
+		TotalItems: total,
+		TotalPages: totalPages,
+	}
+}
+
+// PaginateSlice slices an in-memory slice into a standardized PaginatedResponse.
+func PaginateSlice[T any](all []T, page, limit int) models.PaginatedResponse {
+	page, limit = NormalizePagination(page, limit, limit)
+	total := int64(len(all))
+	start := (page - 1) * limit
+	if start >= len(all) {
+		return BuildPaginatedResponse([]T{}, page, limit, total)
+	}
+	end := start + limit
+	if end > len(all) {
+		end = len(all)
+	}
+	return BuildPaginatedResponse(all[start:end], page, limit, total)
 }
 

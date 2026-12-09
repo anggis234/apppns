@@ -5,17 +5,19 @@ import { adminApi } from '../api/adminApi';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { Pagination } from '@/shared/components/Pagination';
 import type { Testimonial } from '@/types/api';
 
 export function AdminTestimonialsPage() {
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
   const [studentName, setStudentName] = useState('');
   const [badge, setBadge] = useState('');
   const [content, setContent] = useState('');
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-testimonials'],
-    queryFn: adminApi.listTestimonials,
+    queryKey: ['admin-testimonials', page],
+    queryFn: () => adminApi.listTestimonials({ page, limit: 20 }),
   });
 
   const createMutation = useMutation({
@@ -106,7 +108,8 @@ export function AdminTestimonialsPage() {
           {isLoading ? (
             <LoadingSpinner />
           ) : (
-            data?.map((t) => (
+            <>
+              {data?.items.map((t) => (
               <div
                 key={t.id}
                 className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -140,7 +143,17 @@ export function AdminTestimonialsPage() {
                   </button>
                 </div>
               </div>
-            ))
+            ))}
+              {data && (
+                <Pagination
+                  page={data.page}
+                  totalPages={data.total_pages}
+                  totalItems={data.total_items}
+                  itemLabel="testimoni"
+                  onPageChange={setPage}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

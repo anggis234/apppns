@@ -50,13 +50,14 @@ func (ctrl *TryoutController) ListPublishedPackages(c *gin.Context) {
 		category = c.Query("category_id")
 	}
 	search := c.Query("search")
+	page, limit := utils.ParsePaginationParams(c, 12)
 
-	items, err := ctrl.svc.ListPublishedPackages(c.Request.Context(), category, search)
+	res, err := ctrl.svc.ListPublishedPackages(c.Request.Context(), category, search, page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // GetPublishedPackageDetail godoc
@@ -207,12 +208,13 @@ func (ctrl *TryoutController) DeleteCategory(c *gin.Context) {
 // @Success      200  {object}  models.APIResponse{data=[]models.TryoutPackage}
 // @Router       /api/v1/admin/tryouts [get]
 func (ctrl *TryoutController) ListAllPackages(c *gin.Context) {
-	items, err := ctrl.svc.ListAllPackages()
+	page, limit := utils.ParsePaginationParams(c, 20)
+	res, err := ctrl.svc.ListAllPackages(page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // CreatePackage godoc

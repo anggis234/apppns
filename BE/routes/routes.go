@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"context"
 	"time"
 
 	"apppns-be/config"
@@ -36,6 +37,11 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 	announcementSvc := service.NewAnnouncementService(db, rdb)
 	materialSvc := service.NewMaterialService(db, rdb)
 	tryoutSvc := service.NewTryoutService(db, rdb)
+	refreshPublicHome := func(ctx context.Context) {
+		_, _, _ = announcementSvc.RefreshPublicHomeCache(ctx)
+	}
+	materialSvc.SetOnPublicDataChanged(refreshPublicHome)
+	tryoutSvc.SetOnPublicDataChanged(refreshPublicHome)
 	enrollmentSvc := service.NewEnrollmentService(db)
 	examSvc := service.NewExamService(db, rdb)
 

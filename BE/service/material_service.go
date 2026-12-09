@@ -21,13 +21,19 @@ const (
 
 // MaterialService manages exam study materials for public reading and admin authoring.
 type MaterialService struct {
-	db  *gorm.DB
-	rdb *redis.Client
+	db                  *gorm.DB
+	rdb                 *redis.Client
+	onPublicDataChanged func(context.Context)
 }
 
 // NewMaterialService creates a new MaterialService.
 func NewMaterialService(db *gorm.DB, rdb *redis.Client) *MaterialService {
 	return &MaterialService{db: db, rdb: rdb}
+}
+
+// SetOnPublicDataChanged registers a callback invoked when published materials change.
+func (s *MaterialService) SetOnPublicDataChanged(fn func(context.Context)) {
+	s.onPublicDataChanged = fn
 }
 
 func (s *MaterialService) queryPublishedMaterialsFromDB() ([]models.StudyMaterial, error) {
@@ -40,23 +46,25 @@ func (s *MaterialService) queryPublishedMaterialsFromDB() ([]models.StudyMateria
 }
 
 func (s *MaterialService) syncPublishedMaterialsCache(ctx context.Context) {
-	if s.rdb == nil {
-		return
+	if s.rdb != nil {
+		if _, _, err := utils.RefreshJSONCache(
+			ctx,
+			s.rdb,
+			publicMaterialsDataKey,
+			publicMaterialsHashKey,
+			publicCacheTTL,
+			s.queryPublishedMaterialsFromDB,
+		); err != nil {
+			log.Printf("public materials cache refresh error: %v", err)
+		}
 	}
-	if _, _, err := utils.RefreshJSONCache(
-		ctx,
-		s.rdb,
-		publicMaterialsDataKey,
-		publicMaterialsHashKey,
-		publicCacheTTL,
-		s.queryPublishedMaterialsFromDB,
-	); err != nil {
-		log.Printf("public materials cache refresh error: %v", err)
+	if s.onPublicDataChanged != nil {
+		s.onPublicDataChanged(ctx)
 	}
 }
 
-// ListPublished returns published study materials filtered optionally by category_id, sub_category, or search keyword.
-func (s *MaterialService) ListPublished(ctx context.Context, categoryID *uint, subCategory, search string) ([]models.StudyMaterial, error) {
+// ListPublished returns paginated published study materials filtered optionally by category_id, sub_category, or search keyword.
+func (s *MaterialService) ListPublished(ctx context.Context, categoryID *uint, subCategory, search string, page, limit int) (*models.PaginatedResponse, error) {
 	all, err := utils.GetOrRefreshJSONCache(
 		ctx,
 		s.rdb,
@@ -88,7 +96,8 @@ func (s *MaterialService) ListPublished(ctx context.Context, categoryID *uint, s
 		}
 		filtered = append(filtered, item)
 	}
-	return filtered, nil
+	res := utils.PaginateSlice(filtered, page, limit)
+	return &res, nil
 }
 
 // GetPublishedBySlug returns a single published study material by slug.
@@ -106,13 +115,24 @@ func (s *MaterialService) GetPublishedBySlug(slug string) (*models.StudyMaterial
 	return &item, nil
 }
 
-// ListAll returns all study materials (draft and published) for admin management.
-func (s *MaterialService) ListAll() ([]models.StudyMaterial, error) {
+// ListAll returns paginated study materials (draft and published) for admin management.
+func (s *MaterialService) ListAll(page, limit int) (*models.PaginatedResponse, error) {
+	page, limit = utils.NormalizePagination(page, limit, 20)
+	var total int64
+	if err := s.db.Model(&models.StudyMaterial{}).Count(&total).Error; err != nil {
+		return nil, err
+	}
+
 	var items []models.StudyMaterial
-	err := s.db.Preload("Category").
-		Order("sort_order ASC, created_at DESC").
-		Find(&items).Error
-	return items, err
+	offset := (page - 1) * limit
+	if err := s.db.Preload("Category").
+		Order("sort_order ASC, created_at DESC, id DESC").
+		Limit(limit).Offset(offset).
+		Find(&items).Error; err != nil {
+		return nil, err
+	}
+	res := utils.BuildPaginatedResponse(items, page, limit, total)
+	return &res, nil
 }
 
 // GetByID returns a single study material by ID for admin management.

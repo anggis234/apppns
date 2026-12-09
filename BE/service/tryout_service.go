@@ -34,13 +34,19 @@ func publicTryoutBySlugKey(slug string) string {
 
 // TryoutService manages exam categories, tryout packages, bundling, questions, promo codes, and leaderboards.
 type TryoutService struct {
-	db  *gorm.DB
-	rdb *redis.Client
+	db                  *gorm.DB
+	rdb                 *redis.Client
+	onPublicDataChanged func(context.Context)
 }
 
 // NewTryoutService creates a new TryoutService.
 func NewTryoutService(db *gorm.DB, rdb *redis.Client) *TryoutService {
 	return &TryoutService{db: db, rdb: rdb}
+}
+
+// SetOnPublicDataChanged registers a callback invoked when categories or packages change in Redis.
+func (s *TryoutService) SetOnPublicDataChanged(fn func(context.Context)) {
+	s.onPublicDataChanged = fn
 }
 
 // StartPublicTryoutSyncWorker warms categories and published tryout packages in Redis and syncs every hour if changed.
@@ -85,7 +91,11 @@ func (s *TryoutService) StartPublicTryoutSyncWorker(ctx context.Context) {
 
 // RefreshCategoriesCache fetches categories from PostgreSQL and updates Redis if changed.
 func (s *TryoutService) RefreshCategoriesCache(ctx context.Context) ([]models.ExamCategory, bool, error) {
-	return utils.RefreshJSONCache(ctx, s.rdb, publicCategoriesDataKey, publicCategoriesHashKey, publicCacheTTL, s.queryCategoriesFromDB)
+	items, updated, err := utils.RefreshJSONCache(ctx, s.rdb, publicCategoriesDataKey, publicCategoriesHashKey, publicCacheTTL, s.queryCategoriesFromDB)
+	if err == nil && updated && s.onPublicDataChanged != nil {
+		s.onPublicDataChanged(ctx)
+	}
+	return items, updated, err
 }
 
 // RefreshPublishedPackagesCache fetches published tryout packages from PostgreSQL and updates Redis if changed.
@@ -96,6 +106,9 @@ func (s *TryoutService) RefreshPublishedPackagesCache(ctx context.Context) ([]mo
 	}
 	if s.rdb != nil {
 		s.syncPublishedPackageDetailKeys(ctx, items)
+	}
+	if updated && s.onPublicDataChanged != nil {
+		s.onPublicDataChanged(ctx)
 	}
 	return items, updated, nil
 }
@@ -235,8 +248,8 @@ func (s *TryoutService) DeleteCategory(id uint) error {
 
 // --- Tryout Packages & Bundling ---
 
-// ListPublishedPackages returns published tryout packages from Redis, filtered in-memory by category slug/id and search query.
-func (s *TryoutService) ListPublishedPackages(ctx context.Context, categoryFilter, search string) ([]models.TryoutPackage, error) {
+// ListPublishedPackages returns paginated published tryout packages from Redis, filtered in-memory by category slug/id and search query.
+func (s *TryoutService) ListPublishedPackages(ctx context.Context, categoryFilter, search string, page, limit int) (*models.PaginatedResponse, error) {
 	all, err := utils.GetOrRefreshJSONCache(ctx, s.rdb, publicTryoutsDataKey, publicTryoutsHashKey, publicCacheTTL, s.queryPublishedPackagesFromDB)
 	if err != nil {
 		return nil, err
@@ -253,7 +266,8 @@ func (s *TryoutService) ListPublishedPackages(ctx context.Context, categoryFilte
 	searchLower := strings.ToLower(strings.TrimSpace(search))
 
 	if catFilter == "" && searchLower == "" {
-		return all, nil
+		res := utils.PaginateSlice(all, page, limit)
+		return &res, nil
 	}
 
 	filtered := make([]models.TryoutPackage, 0, len(all))
@@ -278,7 +292,8 @@ func (s *TryoutService) ListPublishedPackages(ctx context.Context, categoryFilte
 
 		filtered = append(filtered, pkg)
 	}
-	return filtered, nil
+	res := utils.PaginateSlice(filtered, page, limit)
+	return &res, nil
 }
 
 // GetPublishedPackageBySlugOrID returns details of a published tryout package from Redis by slug or numeric ID.
@@ -329,14 +344,25 @@ func (s *TryoutService) queryPublishedPackagesFromDB() ([]models.TryoutPackage, 
 	return items, err
 }
 
-// ListAllPackages returns all tryout packages for admin management.
-func (s *TryoutService) ListAllPackages() ([]models.TryoutPackage, error) {
+// ListAllPackages returns paginated tryout packages for admin management.
+func (s *TryoutService) ListAllPackages(page, limit int) (*models.PaginatedResponse, error) {
+	page, limit = utils.NormalizePagination(page, limit, 20)
+	var total int64
+	if err := s.db.Model(&models.TryoutPackage{}).Count(&total).Error; err != nil {
+		return nil, err
+	}
+
 	var items []models.TryoutPackage
-	err := s.db.Preload("Category").
+	offset := (page - 1) * limit
+	if err := s.db.Preload("Category").
 		Preload("BundleItems.ChildPackage").
-		Order("created_at DESC").
-		Find(&items).Error
-	return items, err
+		Order("created_at DESC, id DESC").
+		Limit(limit).Offset(offset).
+		Find(&items).Error; err != nil {
+		return nil, err
+	}
+	res := utils.BuildPaginatedResponse(items, page, limit, total)
+	return &res, nil
 }
 
 // CreatePackage creates a new single or bundling tryout package.

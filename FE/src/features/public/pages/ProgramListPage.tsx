@@ -7,6 +7,7 @@ import { ProgramCard } from '../components/ProgramCard';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { Pagination } from '@/shared/components/Pagination';
 import { Seo } from '@/shared/components/Seo';
 
 export function ProgramListPage() {
@@ -14,6 +15,7 @@ export function ProgramListPage() {
   const activeCategory = searchParams.get('category') || '';
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
   const activeSearch = searchParams.get('search') || '';
+  const [page, setPage] = useState(1);
 
   const categoriesQuery = useQuery({
     queryKey: ['public-categories'],
@@ -21,15 +23,18 @@ export function ProgramListPage() {
   });
 
   const tryoutsQuery = useQuery({
-    queryKey: ['public-tryouts', activeCategory, activeSearch],
+    queryKey: ['public-tryouts', activeCategory, activeSearch, page],
     queryFn: () =>
       publicApi.getTryouts({
         category: activeCategory || undefined,
         search: activeSearch || undefined,
+        page,
+        limit: 12,
       }),
   });
 
   const handleCategoryChange = (slug: string) => {
+    setPage(1);
     const next = new URLSearchParams(searchParams);
     if (slug) next.set('category', slug);
     else next.delete('category');
@@ -38,6 +43,7 @@ export function ProgramListPage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setPage(1);
     const next = new URLSearchParams(searchParams);
     if (searchInput.trim()) next.set('search', searchInput.trim());
     else next.delete('search');
@@ -123,19 +129,28 @@ export function ProgramListPage() {
         />
       )}
 
-      {tryoutsQuery.data && tryoutsQuery.data.length === 0 && (
+      {tryoutsQuery.data && tryoutsQuery.data.items.length === 0 && (
         <EmptyState
           title="Paket tryout belum ditemukan"
           description="Coba ubah kata kunci pencarian atau pilih kategori lain."
         />
       )}
 
-      {tryoutsQuery.data && tryoutsQuery.data.length > 0 && (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {tryoutsQuery.data.map((pkg) => (
-            <ProgramCard key={pkg.id} pkg={pkg} />
-          ))}
-        </div>
+      {tryoutsQuery.data && tryoutsQuery.data.items.length > 0 && (
+        <>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {tryoutsQuery.data.items.map((pkg) => (
+              <ProgramCard key={pkg.id} pkg={pkg} />
+            ))}
+          </div>
+          <Pagination
+            page={tryoutsQuery.data.page}
+            totalPages={tryoutsQuery.data.total_pages}
+            totalItems={tryoutsQuery.data.total_items}
+            itemLabel="paket"
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

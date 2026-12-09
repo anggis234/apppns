@@ -6,6 +6,7 @@ import type { Announcement } from '@/types/api';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { Pagination } from '@/shared/components/Pagination';
 import { ArticleContent, stripArticleImageSyntax } from '@/shared/components/ArticleContent';
 import { formatDate } from '@/shared/utils/formatters';
 
@@ -14,6 +15,7 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 export function AdminArticlesPage() {
   const queryClient = useQueryClient();
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const [page, setPage] = useState(1);
 
   const [editing, setEditing] = useState<Announcement | null>(null);
   const [title, setTitle] = useState('');
@@ -26,8 +28,8 @@ export function AdminArticlesPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-articles'],
-    queryFn: adminApi.listArticles,
+    queryKey: ['admin-articles', page],
+    queryFn: () => adminApi.listArticles({ page, limit: 20 }),
   });
 
   const resetForm = () => {
@@ -340,7 +342,7 @@ export function AdminArticlesPage() {
             <LoadingSpinner />
           ) : (
             <div className="space-y-3">
-              {data?.map((a) => {
+              {data?.items.map((a) => {
                 const excerpt = stripArticleImageSyntax(a.content);
                 return (
                   <div
@@ -395,6 +397,15 @@ export function AdminArticlesPage() {
                   </div>
                 );
               })}
+              {data && (
+                <Pagination
+                  page={data.page}
+                  totalPages={data.total_pages}
+                  totalItems={data.total_items}
+                  itemLabel="artikel"
+                  onPageChange={setPage}
+                />
+              )}
             </div>
           )}
         </div>

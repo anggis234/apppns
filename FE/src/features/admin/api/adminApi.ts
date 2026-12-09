@@ -26,7 +26,8 @@ export const adminApi = {
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_CATEGORY_DETAIL(id))),
 
   // Tryout Packages
-  listPackages: () => unwrap<TryoutPackage[]>(httpClient.get(ENDPOINTS.ADMIN_TRYOUTS)),
+  listPackages: (params?: { page?: number; limit?: number }) =>
+    unwrap<PaginatedResponse<TryoutPackage>>(httpClient.get(ENDPOINTS.ADMIN_TRYOUTS, { params })),
   createPackage: (payload: Partial<TryoutPackage> & { bundle_package_ids?: number[] }) =>
     unwrap<TryoutPackage>(httpClient.post(ENDPOINTS.ADMIN_TRYOUTS, payload)),
   updatePackage: (id: number, payload: Partial<TryoutPackage> & { bundle_package_ids?: number[] }) =>
@@ -86,7 +87,8 @@ export const adminApi = {
     unwrap<Enrollment>(httpClient.patch(ENDPOINTS.ADMIN_ENROLLMENT_STATUS(id), { status })),
 
   // Articles
-  listArticles: () => unwrap<Announcement[]>(httpClient.get(ENDPOINTS.ADMIN_ARTICLES)),
+  listArticles: (params?: { page?: number; limit?: number }) =>
+    unwrap<PaginatedResponse<Announcement>>(httpClient.get(ENDPOINTS.ADMIN_ARTICLES, { params })),
   createArticle: (payload: Partial<Announcement>) =>
     unwrap<Announcement>(httpClient.post(ENDPOINTS.ADMIN_ARTICLES, payload)),
   updateArticle: (id: number, payload: Partial<Announcement>) =>
@@ -95,7 +97,8 @@ export const adminApi = {
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_ARTICLE_DETAIL(id))),
 
   // Study Materials
-  listMaterials: () => unwrap<StudyMaterial[]>(httpClient.get(ENDPOINTS.ADMIN_MATERIALS)),
+  listMaterials: (params?: { page?: number; limit?: number }) =>
+    unwrap<PaginatedResponse<StudyMaterial>>(httpClient.get(ENDPOINTS.ADMIN_MATERIALS, { params })),
   createMaterial: (payload: Partial<StudyMaterial>) =>
     unwrap<StudyMaterial>(httpClient.post(ENDPOINTS.ADMIN_MATERIALS, payload)),
   updateMaterial: (id: number, payload: Partial<StudyMaterial>) =>
@@ -104,7 +107,8 @@ export const adminApi = {
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_MATERIAL_DETAIL(id))),
 
   // Testimonials
-  listTestimonials: () => unwrap<Testimonial[]>(httpClient.get(ENDPOINTS.ADMIN_TESTIMONIALS)),
+  listTestimonials: (params?: { page?: number; limit?: number }) =>
+    unwrap<PaginatedResponse<Testimonial>>(httpClient.get(ENDPOINTS.ADMIN_TESTIMONIALS, { params })),
   createTestimonial: (payload: Partial<Testimonial>) =>
     unwrap<Testimonial>(httpClient.post(ENDPOINTS.ADMIN_TESTIMONIALS, payload)),
   updateTestimonial: (id: number, payload: Partial<Testimonial>) =>

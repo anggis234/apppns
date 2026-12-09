@@ -47,8 +47,14 @@ export function AdminDashboardPage() {
   const [revenueDateRange, setRevenueDateRange] = useState<DateRangeFilter>('all');
 
   const categories = useQuery({ queryKey: ['admin-categories'], queryFn: adminApi.listCategories });
-  const packages = useQuery({ queryKey: ['admin-packages'], queryFn: adminApi.listPackages });
-  const articles = useQuery({ queryKey: ['admin-articles'], queryFn: adminApi.listArticles });
+  const packages = useQuery({
+    queryKey: ['admin-packages-count'],
+    queryFn: () => adminApi.listPackages({ page: 1, limit: 1 }),
+  });
+  const articles = useQuery({
+    queryKey: ['admin-articles-count'],
+    queryFn: () => adminApi.listArticles({ page: 1, limit: 1 }),
+  });
   const enrollments = useQuery({
     queryKey: ['admin-enrollments-all'],
     queryFn: fetchAllEnrollments,
@@ -143,7 +149,7 @@ export function AdminDashboardPage() {
     },
     {
       label: 'Paket Tryout',
-      value: packages.data?.length ?? 0,
+      value: packages.data?.total_items ?? 0,
       to: '/admin/paket',
       icon: BookOpenCheck,
       color: 'bg-emerald-50 text-emerald-600',
@@ -157,7 +163,7 @@ export function AdminDashboardPage() {
     },
     {
       label: 'Artikel & Info',
-      value: articles.data?.length ?? 0,
+      value: articles.data?.total_items ?? 0,
       to: '/admin/artikel',
       icon: FileText,
       color: 'bg-purple-50 text-purple-600',

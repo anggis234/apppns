@@ -6,6 +6,7 @@ import type { StudyMaterial } from '@/types/api';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { Pagination } from '@/shared/components/Pagination';
 import { ArticleContent, stripArticleImageSyntax } from '@/shared/components/ArticleContent';
 import { formatDate } from '@/shared/utils/formatters';
 
@@ -14,6 +15,7 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 export function AdminMaterialsPage() {
   const queryClient = useQueryClient();
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const [page, setPage] = useState(1);
 
   const [editing, setEditing] = useState<StudyMaterial | null>(null);
   const [title, setTitle] = useState('');
@@ -34,8 +36,8 @@ export function AdminMaterialsPage() {
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-materials'],
-    queryFn: adminApi.listMaterials,
+    queryKey: ['admin-materials', page],
+    queryFn: () => adminApi.listMaterials({ page, limit: 20 }),
   });
 
   const resetForm = () => {
@@ -384,7 +386,8 @@ export function AdminMaterialsPage() {
           {isLoading ? (
             <LoadingSpinner />
           ) : (
-            data?.map((m) => (
+            <>
+              {data?.items.map((m) => (
               <div
                 key={m.id}
                 className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -443,7 +446,17 @@ export function AdminMaterialsPage() {
                   </div>
                 </div>
               </div>
-            ))
+            ))}
+              {data && (
+                <Pagination
+                  page={data.page}
+                  totalPages={data.total_pages}
+                  totalItems={data.total_items}
+                  itemLabel="materi"
+                  onPageChange={setPage}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

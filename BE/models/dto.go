@@ -63,6 +63,7 @@ type PublicHomeResponse struct {
 	Testimonials     []Testimonial   `json:"testimonials"`
 	FAQs             []FAQ           `json:"faqs"`
 	LatestArticles   []Announcement  `json:"latest_articles"`
+	LatestMaterials  []StudyMaterial `json:"latest_materials"`
 }
 
 // AnnouncementRequest is used by Admin to create/update articles or announcements.

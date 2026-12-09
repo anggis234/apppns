@@ -44,12 +44,13 @@ func (ctrl *AnnouncementController) PublicHome(c *gin.Context) {
 // @Success      200  {object}  models.APIResponse{data=[]models.Announcement}
 // @Router       /api/v1/public/articles [get]
 func (ctrl *AnnouncementController) ListPublished(c *gin.Context) {
-	items, err := ctrl.svc.ListPublished()
+	page, limit := utils.ParsePaginationParams(c, 12)
+	res, err := ctrl.svc.ListPublished(page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // GetPublishedBySlug godoc
@@ -79,12 +80,13 @@ func (ctrl *AnnouncementController) GetPublishedBySlug(c *gin.Context) {
 // @Success      200  {object}  models.APIResponse{data=[]models.Announcement}
 // @Router       /api/v1/admin/articles [get]
 func (ctrl *AnnouncementController) ListAll(c *gin.Context) {
-	items, err := ctrl.svc.ListAll()
+	page, limit := utils.ParsePaginationParams(c, 20)
+	res, err := ctrl.svc.ListAll(page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // GetByID godoc
@@ -202,12 +204,13 @@ func (ctrl *AnnouncementController) Delete(c *gin.Context) {
 // @Success      200  {object}  models.APIResponse{data=[]models.Testimonial}
 // @Router       /api/v1/admin/testimonials [get]
 func (ctrl *AnnouncementController) ListTestimonials(c *gin.Context) {
-	items, err := ctrl.svc.ListTestimonials(c.Request.Context())
+	page, limit := utils.ParsePaginationParams(c, 20)
+	res, err := ctrl.svc.ListTestimonials(c.Request.Context(), page, limit)
 	if err != nil {
 		handleServiceError(c, err)
 		return
 	}
-	utils.RespondJSON(c, http.StatusOK, "ok", items)
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
 // CreateTestimonial godoc

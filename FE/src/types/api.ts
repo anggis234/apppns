@@ -156,6 +156,7 @@ export interface PublicHomeResponse {
   testimonials: Testimonial[];
   faqs: FAQ[];
   latest_articles: Announcement[];
+  latest_materials?: StudyMaterial[];
 }
 
 export type EnrollmentStatus = 'active' | 'expired' | 'revoked';

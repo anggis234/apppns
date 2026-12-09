@@ -107,16 +107,16 @@ func (s *AnnouncementService) queryPublicHomeFromDB() (*models.PublicHomeRespons
 	var packages []models.TryoutPackage
 	if err := s.db.Preload("Category").
 		Where("status = ?", models.PackagePublished).
-		Order("created_at DESC").
-		Limit(6).
+		Order("created_at DESC, id DESC").
+		Limit(3).
 		Find(&packages).Error; err != nil {
 		return nil, err
 	}
 
 	var testimonials []models.Testimonial
 	if err := s.db.Where("is_featured = ?", true).
-		Order("created_at DESC").
-		Limit(6).
+		Order("created_at DESC, id DESC").
+		Limit(3).
 		Find(&testimonials).Error; err != nil {
 		return nil, err
 	}
@@ -128,9 +128,18 @@ func (s *AnnouncementService) queryPublicHomeFromDB() (*models.PublicHomeRespons
 
 	var articles []models.Announcement
 	if err := s.db.Where("status = ?", models.AnnouncementPublished).
-		Order("created_at DESC").
-		Limit(6).
+		Order("created_at DESC, id DESC").
+		Limit(3).
 		Find(&articles).Error; err != nil {
+		return nil, err
+	}
+
+	var materials []models.StudyMaterial
+	if err := s.db.Preload("Category").
+		Where("status = ?", models.MaterialPublished).
+		Order("created_at DESC, id DESC").
+		Limit(3).
+		Find(&materials).Error; err != nil {
 		return nil, err
 	}
 
@@ -140,16 +149,30 @@ func (s *AnnouncementService) queryPublicHomeFromDB() (*models.PublicHomeRespons
 		Testimonials:     testimonials,
 		FAQs:             faqs,
 		LatestArticles:   articles,
+		LatestMaterials:  materials,
 	}, nil
 }
 
-// ListPublished returns all published articles/announcements ordered from newest to oldest.
-func (s *AnnouncementService) ListPublished() ([]models.Announcement, error) {
+// ListPublished returns paginated published articles/announcements ordered from newest to oldest.
+func (s *AnnouncementService) ListPublished(page, limit int) (*models.PaginatedResponse, error) {
+	page, limit = utils.NormalizePagination(page, limit, 12)
+	var total int64
+	if err := s.db.Model(&models.Announcement{}).
+		Where("status = ?", models.AnnouncementPublished).
+		Count(&total).Error; err != nil {
+		return nil, err
+	}
+
 	var items []models.Announcement
-	err := s.db.Where("status = ?", models.AnnouncementPublished).
-		Order("created_at DESC").
-		Find(&items).Error
-	return items, err
+	offset := (page - 1) * limit
+	if err := s.db.Where("status = ?", models.AnnouncementPublished).
+		Order("created_at DESC, id DESC").
+		Limit(limit).Offset(offset).
+		Find(&items).Error; err != nil {
+		return nil, err
+	}
+	res := utils.BuildPaginatedResponse(items, page, limit, total)
+	return &res, nil
 }
 
 // GetPublishedBySlug returns a single published article/announcement by slug.
@@ -166,11 +189,24 @@ func (s *AnnouncementService) GetPublishedBySlug(slug string) (*models.Announcem
 	return &item, nil
 }
 
-// ListAll returns all announcements (draft and published) for admin management.
-func (s *AnnouncementService) ListAll() ([]models.Announcement, error) {
+// ListAll returns paginated announcements (draft and published) for admin management.
+func (s *AnnouncementService) ListAll(page, limit int) (*models.PaginatedResponse, error) {
+	page, limit = utils.NormalizePagination(page, limit, 20)
+	var total int64
+	if err := s.db.Model(&models.Announcement{}).Count(&total).Error; err != nil {
+		return nil, err
+	}
+
 	var items []models.Announcement
-	err := s.db.Preload("Author").Order("created_at DESC").Find(&items).Error
-	return items, err
+	offset := (page - 1) * limit
+	if err := s.db.Preload("Author").
+		Order("created_at DESC, id DESC").
+		Limit(limit).Offset(offset).
+		Find(&items).Error; err != nil {
+		return nil, err
+	}
+	res := utils.BuildPaginatedResponse(items, page, limit, total)
+	return &res, nil
 }
 
 // GetByID returns a single announcement by ID.
@@ -266,9 +302,14 @@ func (s *AnnouncementService) Delete(id uint) error {
 
 // --- Testimonials ---
 
-// ListTestimonials returns all testimonials from Redis, falling back to PostgreSQL on cache miss.
-func (s *AnnouncementService) ListTestimonials(ctx context.Context) ([]models.Testimonial, error) {
-	return utils.GetOrRefreshJSONCache(ctx, s.rdb, publicTestimonialsDataKey, publicTestimonialsHashKey, publicCacheTTL, s.queryTestimonialsFromDB)
+// ListTestimonials returns paginated testimonials from Redis, falling back to PostgreSQL on cache miss.
+func (s *AnnouncementService) ListTestimonials(ctx context.Context, page, limit int) (*models.PaginatedResponse, error) {
+	all, err := utils.GetOrRefreshJSONCache(ctx, s.rdb, publicTestimonialsDataKey, publicTestimonialsHashKey, publicCacheTTL, s.queryTestimonialsFromDB)
+	if err != nil {
+		return nil, err
+	}
+	res := utils.PaginateSlice(all, page, limit)
+	return &res, nil
 }
 
 func (s *AnnouncementService) queryTestimonialsFromDB() ([]models.Testimonial, error) {

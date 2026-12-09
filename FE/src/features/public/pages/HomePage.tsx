@@ -184,12 +184,74 @@ export function HomePage() {
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {data.featured_packages.map((pkg) => (
+                {data.featured_packages.slice(0, 3).map((pkg) => (
                   <ProgramCard key={pkg.id} pkg={pkg} />
                 ))}
               </div>
             </div>
           </section>
+
+          {/* Latest Study Materials */}
+          {data.latest_materials && data.latest_materials.length > 0 && (
+            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+              <div className="mb-8 flex items-end justify-between">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900">Materi Belajar Terbaru</h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Rangkuman materi dan kisi-kisi penting yang akan keluar dalam ujian
+                  </p>
+                </div>
+                <Link to="/materi" className="text-sm font-semibold text-blue-600 hover:underline">
+                  Semua Materi →
+                </Link>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                {data.latest_materials.slice(0, 3).map((material) => {
+                  const excerpt = material.summary || stripArticleImageSyntax(material.content);
+                  return (
+                    <Link
+                      key={material.id}
+                      to={`/materi/${material.slug}`}
+                      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                    >
+                      <div>
+                        {material.thumbnail_url && (
+                          <img
+                            src={material.thumbnail_url}
+                            alt={material.title}
+                            className="h-40 w-full border-b border-slate-100 object-cover"
+                          />
+                        )}
+                        <div className="p-5 pb-0">
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {material.category && (
+                                <Badge variant="blue">{material.category.name}</Badge>
+                              )}
+                              {material.sub_category && (
+                                <Badge variant="purple">{material.sub_category}</Badge>
+                              )}
+                            </div>
+                            <span className="text-xs text-slate-400">
+                              {formatDate(material.created_at)}
+                            </span>
+                          </div>
+                          <h3 className="line-clamp-2 font-bold text-slate-900 group-hover:text-blue-600">
+                            {material.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-3 text-sm text-slate-600">{excerpt}</p>
+                        </div>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold text-blue-600">
+                        <BookOpen className="h-3.5 w-3.5" /> Pelajari Materi
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Testimonials */}
           {data.testimonials.length > 0 && (
@@ -202,7 +264,7 @@ export function HomePage() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-3">
-                {data.testimonials.map((item) => (
+                {data.testimonials.slice(0, 3).map((item) => (
                   <div
                     key={item.id}
                     className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -244,7 +306,7 @@ export function HomePage() {
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-3">
-                  {data.latest_articles.map((article) => (
+                  {data.latest_articles.slice(0, 3).map((article) => (
                     <Link
                       key={article.id}
                       to={`/artikel/${article.slug}`}
