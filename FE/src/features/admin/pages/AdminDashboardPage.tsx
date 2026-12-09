@@ -171,10 +171,10 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Dashboard Admin</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Dashboard Admin</h1>
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
           Ringkasan data platform Jadi Negri, statistik pendaftar, dan pendapatan
         </p>
       </div>
@@ -184,31 +184,37 @@ export function AdminDashboardPage() {
       ) : (
         <>
           {/* Summary Cards */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {stats.map((s) => {
               const Icon = s.icon;
               return (
                 <Link
                   key={s.label}
                   to={s.to}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                  className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow-md sm:p-5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-slate-500">{s.label}</span>
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.color}`}>
-                      <Icon className="h-5 w-5" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold text-slate-500 sm:text-sm">
+                      {s.label}
+                    </span>
+                    <div
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${s.color}`}
+                    >
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                   </div>
-                  <p className="mt-3 text-3xl font-extrabold text-slate-900">{s.value}</p>
+                  <p className="mt-2.5 text-2xl font-extrabold text-slate-900 sm:mt-3 sm:text-3xl">
+                    {s.value}
+                  </p>
                 </Link>
               );
             })}
           </div>
 
           {/* Pie Charts Grid */}
-          <div className="grid gap-6 xl:grid-cols-2">
+          <div className="grid gap-5 sm:gap-6 xl:grid-cols-2">
             {/* Pie Chart 1: Enrollment */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -270,7 +276,7 @@ export function AdminDashboardPage() {
             </div>
 
             {/* Pie Chart 2: Total Pendapatan */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
