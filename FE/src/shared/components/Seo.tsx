@@ -5,7 +5,7 @@ const DEFAULT_DESCRIPTION =
   'Platform bimbel dan tryout online CPNS, SNBT, PPPK, dan BUMN dengan simulasi CAT BKN real-time, auto-save tahan gangguan koneksi, passing grade akurat, dan pembahasan lengkap.';
 const DEFAULT_KEYWORDS =
   'tryout CPNS, simulasi CAT BKN, bimbel CPNS online, tryout PPPK, tryout SNBT, tryout BUMN, latihan soal SKD TWK TIU TKP, Jadi Negri';
-const DEFAULT_IMAGE = '/logo.svg';
+const DEFAULT_IMAGE = '/og-image.jpg';
 
 export interface SeoProps {
   title?: string;
