@@ -9,6 +9,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { Pagination } from '@/shared/components/Pagination';
 import { ArticleContent, stripArticleImageSyntax } from '@/shared/components/ArticleContent';
 import { formatDate } from '@/shared/utils/formatters';
+import { handleRichMarkdownPaste } from '@/shared/utils/markdownPaste';
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 
@@ -351,9 +352,10 @@ export function AdminMaterialsPage() {
                 ref={contentRef}
                 required
                 rows={10}
-                placeholder="Tulis materi pembelajaran... Letakkan kursor di tengah paragraf lalu klik 'Sisipkan Gambar di Kursor' untuk memasukkan gambar (format: ![keterangan](url))."
+                placeholder="Tulis atau paste langsung dari ChatGPT/Gemini/Claude (mendukung teks tebal **bold**, heading #, daftar, tabel, dll). Letakkan kursor di tengah paragraf lalu klik 'Sisipkan Gambar di Kursor' untuk memasukkan gambar."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                onPaste={(e) => handleRichMarkdownPaste(e, content, setContent)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             ) : (
