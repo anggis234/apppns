@@ -14,6 +14,9 @@ const (
 	AnnouncementDraft     = "draft"
 	AnnouncementPublished = "published"
 
+	MaterialDraft     = "draft"
+	MaterialPublished = "published"
+
 	PackageDraft     = "draft"
 	PackagePublished = "published"
 	PackageArchived  = "archived"
@@ -215,6 +218,25 @@ type Announcement struct {
 	CreatedBy    uint      `gorm:"not null" json:"created_by"`
 	Author       *User     `gorm:"foreignKey:CreatedBy" json:"author,omitempty"`
 	CreatedAt    time.Time `json:"created_at"`
+}
+
+// StudyMaterial represents learning material prepared by admin for exam preparation.
+type StudyMaterial struct {
+	ID           uint          `gorm:"primaryKey" json:"id"`
+	CategoryID   *uint         `gorm:"index" json:"category_id,omitempty"`
+	Category     *ExamCategory `gorm:"foreignKey:CategoryID" json:"category,omitempty"`
+	SubCategory  string        `gorm:"type:varchar(50);index" json:"sub_category"`
+	Title        string        `gorm:"type:varchar(255);not null" json:"title"`
+	Slug         string        `gorm:"type:varchar(255);uniqueIndex;not null" json:"slug"`
+	Summary      string        `gorm:"type:text" json:"summary"`
+	Content      string        `gorm:"type:text;not null" json:"content"`
+	ThumbnailURL string        `gorm:"type:varchar(500)" json:"thumbnail_url"`
+	Status       string        `gorm:"type:varchar(20);default:'draft';index" json:"status"`
+	SortOrder    int           `gorm:"default:0" json:"sort_order"`
+	CreatedBy    uint          `gorm:"not null" json:"created_by"`
+	Author       *User         `gorm:"foreignKey:CreatedBy" json:"author,omitempty"`
+	CreatedAt    time.Time     `json:"created_at"`
+	UpdatedAt    time.Time     `json:"updated_at"`
 }
 
 // Testimonial stores alumni/student success stories displayed on the landing page.

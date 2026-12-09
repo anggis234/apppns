@@ -4,6 +4,7 @@ import type {
   Announcement,
   ExamCategory,
   PublicHomeResponse,
+  StudyMaterial,
   TryoutPackage,
 } from '@/types/api';
 
@@ -22,5 +23,11 @@ export const publicApi = {
 
   getArticleBySlug: (slug: string) =>
     unwrap<Announcement>(httpClient.get(ENDPOINTS.PUBLIC_ARTICLE_DETAIL(slug))),
+
+  getMaterials: (params?: { category_id?: number; sub_category?: string; search?: string }) =>
+    unwrap<StudyMaterial[]>(httpClient.get(ENDPOINTS.PUBLIC_MATERIALS, { params })),
+
+  getMaterialBySlug: (slug: string) =>
+    unwrap<StudyMaterial>(httpClient.get(ENDPOINTS.PUBLIC_MATERIAL_DETAIL(slug))),
 };
 

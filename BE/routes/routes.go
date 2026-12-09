@@ -34,6 +34,7 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 		From:     cfg.SMTPFrom,
 	})
 	announcementSvc := service.NewAnnouncementService(db, rdb)
+	materialSvc := service.NewMaterialService(db, rdb)
 	tryoutSvc := service.NewTryoutService(db, rdb)
 	enrollmentSvc := service.NewEnrollmentService(db)
 	examSvc := service.NewExamService(db, rdb)
@@ -41,6 +42,7 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 	// Controllers
 	authCtrl := controller.NewAuthController(authSvc)
 	announcementCtrl := controller.NewAnnouncementController(announcementSvc)
+	materialCtrl := controller.NewMaterialController(materialSvc)
 	tryoutCtrl := controller.NewTryoutController(tryoutSvc, utils.CloudinaryConfig{
 		CloudName: cfg.CloudinaryCloudName,
 		APIKey:    cfg.CloudinaryAPIKey,
@@ -62,6 +64,8 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 		public.GET("/home", announcementCtrl.PublicHome)
 		public.GET("/articles", announcementCtrl.ListPublished)
 		public.GET("/articles/:slug", announcementCtrl.GetPublishedBySlug)
+		public.GET("/materials", materialCtrl.ListPublished)
+		public.GET("/materials/:slug", materialCtrl.GetPublishedBySlug)
 	}
 	v1.GET("/categories", tryoutCtrl.ListPublicCategories)
 	v1.GET("/tryouts", tryoutCtrl.ListPublishedPackages)
@@ -128,6 +132,12 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 		admin.POST("/articles", announcementCtrl.Create)
 		admin.PUT("/articles/:id", announcementCtrl.Update)
 		admin.DELETE("/articles/:id", announcementCtrl.Delete)
+
+		admin.GET("/materials", materialCtrl.ListAll)
+		admin.GET("/materials/:id", materialCtrl.GetByID)
+		admin.POST("/materials", materialCtrl.Create)
+		admin.PUT("/materials/:id", materialCtrl.Update)
+		admin.DELETE("/materials/:id", materialCtrl.Delete)
 
 		admin.GET("/testimonials", announcementCtrl.ListTestimonials)
 		admin.POST("/testimonials", announcementCtrl.CreateTestimonial)

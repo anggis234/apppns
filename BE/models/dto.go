@@ -75,6 +75,19 @@ type AnnouncementRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=draft published" example:"published"`
 }
 
+// StudyMaterialRequest is used by Admin to create/update exam study materials.
+type StudyMaterialRequest struct {
+	CategoryID   *uint  `json:"category_id"`
+	SubCategory  string `json:"sub_category" example:"TWK"`
+	Title        string `json:"title" binding:"required,max=255" example:"Materi Pancasila & UUD 1945"`
+	Slug         string `json:"slug" example:"materi-pancasila-uud-1945"`
+	Summary      string `json:"summary" example:"Ringkasan materi pilar negara untuk persiapan SKD TWK."`
+	Content      string `json:"content" binding:"required" example:"Paragraf pembuka...\n![bagan](https://...)\nParagraf lanjutan..."`
+	ThumbnailURL string `json:"thumbnail_url"`
+	Status       string `json:"status" binding:"omitempty,oneof=draft published" example:"published"`
+	SortOrder    int    `json:"sort_order" example:"1"`
+}
+
 // TestimonialRequest is used by Admin to create/update testimonials.
 type TestimonialRequest struct {
 	StudentName      string `json:"student_name" binding:"required,max=150" example:"Andi Pratama"`

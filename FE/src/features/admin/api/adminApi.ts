@@ -10,6 +10,7 @@ import type {
   PromoCode,
   Question,
   QuestionImportBatch,
+  StudyMaterial,
   Testimonial,
   TryoutPackage,
 } from '@/types/api';
@@ -57,7 +58,7 @@ export const adminApi = {
     ),
   cancelImportQuestions: (packageId: number | string, batchId: number) =>
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_QUESTIONS_IMPORT_CANCEL(packageId, batchId))),
-  uploadImage: (file: File, folder?: 'questions' | 'articles') => {
+  uploadImage: (file: File, folder?: 'questions' | 'articles' | 'materials') => {
     const formData = new FormData();
     formData.append('file', file);
     if (folder) {
@@ -92,6 +93,15 @@ export const adminApi = {
     unwrap<Announcement>(httpClient.put(ENDPOINTS.ADMIN_ARTICLE_DETAIL(id), payload)),
   deleteArticle: (id: number) =>
     unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_ARTICLE_DETAIL(id))),
+
+  // Study Materials
+  listMaterials: () => unwrap<StudyMaterial[]>(httpClient.get(ENDPOINTS.ADMIN_MATERIALS)),
+  createMaterial: (payload: Partial<StudyMaterial>) =>
+    unwrap<StudyMaterial>(httpClient.post(ENDPOINTS.ADMIN_MATERIALS, payload)),
+  updateMaterial: (id: number, payload: Partial<StudyMaterial>) =>
+    unwrap<StudyMaterial>(httpClient.put(ENDPOINTS.ADMIN_MATERIAL_DETAIL(id), payload)),
+  deleteMaterial: (id: number) =>
+    unwrap<null>(httpClient.delete(ENDPOINTS.ADMIN_MATERIAL_DETAIL(id))),
 
   // Testimonials
   listTestimonials: () => unwrap<Testimonial[]>(httpClient.get(ENDPOINTS.ADMIN_TESTIMONIALS)),

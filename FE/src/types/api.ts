@@ -114,6 +114,24 @@ export interface Announcement {
   created_at: string;
 }
 
+export interface StudyMaterial {
+  id: number;
+  category_id?: number | null;
+  category?: ExamCategory;
+  sub_category: string;
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  thumbnail_url: string;
+  status: 'draft' | 'published';
+  sort_order: number;
+  created_by: number;
+  author?: User;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Testimonial {
   id: number;
   student_name: string;

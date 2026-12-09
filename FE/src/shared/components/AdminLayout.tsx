@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  BookOpen,
   BookOpenCheck,
   FileText,
   FolderKanban,
@@ -20,6 +21,7 @@ const adminLinks = [
   { to: '/admin/kategori', label: 'Kategori Ujian', icon: FolderKanban },
   { to: '/admin/paket', label: 'Paket & Bank Soal', icon: BookOpenCheck },
   { to: '/admin/pendaftar', label: 'Pendaftar', icon: Users },
+  { to: '/admin/materi', label: 'Materi Belajar', icon: BookOpen },
   { to: '/admin/artikel', label: 'Artikel & Info', icon: FileText },
   { to: '/admin/testimoni', label: 'Testimoni', icon: MessageSquareQuote },
   { to: '/admin/faq', label: 'FAQ', icon: HelpCircle },

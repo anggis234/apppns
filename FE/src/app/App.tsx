@@ -9,6 +9,8 @@ import { ProgramListPage } from '@/features/public/pages/ProgramListPage';
 import { ProgramDetailPage } from '@/features/public/pages/ProgramDetailPage';
 import { ArticlesPage } from '@/features/public/pages/ArticlesPage';
 import { ArticleDetailPage } from '@/features/public/pages/ArticleDetailPage';
+import { MaterialsPage } from '@/features/public/pages/MaterialsPage';
+import { MaterialDetailPage } from '@/features/public/pages/MaterialDetailPage';
 
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
@@ -26,6 +28,7 @@ import { AdminPackagesPage } from '@/features/admin/pages/AdminPackagesPage';
 import { AdminQuestionsPage } from '@/features/admin/pages/AdminQuestionsPage';
 import { AdminEnrollmentsPage } from '@/features/admin/pages/AdminEnrollmentsPage';
 import { AdminArticlesPage } from '@/features/admin/pages/AdminArticlesPage';
+import { AdminMaterialsPage } from '@/features/admin/pages/AdminMaterialsPage';
 import { AdminTestimonialsPage } from '@/features/admin/pages/AdminTestimonialsPage';
 import { AdminFaqsPage } from '@/features/admin/pages/AdminFaqsPage';
 import { AdminPromoCodesPage } from '@/features/admin/pages/AdminPromoCodesPage';
@@ -51,6 +54,8 @@ export function App() {
             <Route path="/program/:idOrSlug" element={<ProgramDetailPage />} />
             <Route path="/artikel" element={<ArticlesPage />} />
             <Route path="/artikel/:slug" element={<ArticleDetailPage />} />
+            <Route path="/materi" element={<MaterialsPage />} />
+            <Route path="/materi/:slug" element={<MaterialDetailPage />} />
             <Route path="/masuk" element={<LoginPage />} />
             <Route path="/daftar" element={<RegisterPage />} />
             <Route path="/verifikasi-email" element={<VerifyEmailPage />} />
@@ -78,6 +83,7 @@ export function App() {
               <Route path="paket/:packageId/soal" element={<AdminQuestionsPage />} />
               <Route path="pendaftar" element={<AdminEnrollmentsPage />} />
               <Route path="artikel" element={<AdminArticlesPage />} />
+              <Route path="materi" element={<AdminMaterialsPage />} />
               <Route path="testimoni" element={<AdminTestimonialsPage />} />
               <Route path="faq" element={<AdminFaqsPage />} />
               <Route path="promo" element={<AdminPromoCodesPage />} />

@@ -110,6 +110,7 @@ func ConnectToDatabase(cfg Config) (*gorm.DB, error) {
 		&models.ExamAttempt{},
 		&models.UserAnswer{},
 		&models.Announcement{},
+		&models.StudyMaterial{},
 		&models.Testimonial{},
 		&models.FAQ{},
 		&models.QuestionImportBatch{},

@@ -44,6 +44,9 @@ export function MainLayout() {
             <NavLink to="/program" className={navLinkClass}>
               Program Tryout
             </NavLink>
+            <NavLink to="/materi" className={navLinkClass}>
+              Materi Belajar
+            </NavLink>
             <NavLink to="/artikel" className={navLinkClass}>
               Artikel & Info
             </NavLink>
@@ -114,6 +117,9 @@ export function MainLayout() {
               </NavLink>
               <NavLink to="/program" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 Program Tryout
+              </NavLink>
+              <NavLink to="/materi" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                Materi Belajar
               </NavLink>
               <NavLink to="/artikel" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 Artikel & Info
