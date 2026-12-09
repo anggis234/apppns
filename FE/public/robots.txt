@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Allow: /program
+Allow: /materi
 Allow: /artikel
 Allow: /llms.txt
 Disallow: /admin

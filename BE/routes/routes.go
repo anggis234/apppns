@@ -9,6 +9,7 @@ import (
 	"apppns-be/middleware"
 	"apppns-be/service"
 	"apppns-be/utils"
+
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
 	swaggerFiles "github.com/swaggo/files"
@@ -57,9 +58,11 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 	})
 	enrollmentCtrl := controller.NewEnrollmentController(enrollmentSvc, cfg.WebhookSecret, cfg.AppEnv)
 	examCtrl := controller.NewExamController(examSvc)
+	sitemapCtrl := controller.NewSitemapController(db, cfg.AppURL)
 
-	// System & Swagger
+	// System, SEO & Swagger
 	r.GET("/health", controller.HealthCheck)
+	r.GET("/sitemap.xml", sitemapCtrl.SitemapXML)
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	v1 := r.Group("/api/v1")
