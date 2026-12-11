@@ -19,6 +19,7 @@ import (
 
 const (
 	redisBufferDuration = 15 * time.Minute
+	pausedBufferTTL     = 7 * 24 * time.Hour
 	networkGracePeriod  = 5 * time.Second
 )
 
@@ -66,10 +67,16 @@ func (s *ExamService) StartOrResumeExam(ctx context.Context, userID, enrollmentI
 	}
 
 	var activeAttempt models.ExamAttempt
-	err := s.db.Where("enrollment_id = ? AND status = ?", enrollmentID, models.AttemptInProgress).
+	err := s.db.Where("enrollment_id = ? AND status IN ?", enrollmentID, []string{models.AttemptInProgress, models.AttemptPaused}).
 		Order("id DESC").
 		First(&activeAttempt).Error
 	if err == nil {
+		if activeAttempt.Status == models.AttemptPaused {
+			if err := s.ensureRedisSession(ctx, activeAttempt, userID, enrollment.PackageID); err != nil {
+				return nil, err
+			}
+			return &activeAttempt, nil
+		}
 		if now.Before(activeAttempt.ExpiresAt) {
 			if err := s.ensureRedisSession(ctx, activeAttempt, userID, enrollment.PackageID); err != nil {
 				return nil, err
@@ -120,7 +127,9 @@ func (s *ExamService) StartOrResumeExam(ctx context.Context, userID, enrollmentI
 
 func (s *ExamService) ensureRedisSession(ctx context.Context, attempt models.ExamAttempt, userID, packageID uint) error {
 	ttl := time.Until(attempt.ExpiresAt) + redisBufferDuration
-	if ttl <= 0 {
+	if attempt.Status == models.AttemptPaused {
+		ttl = pausedBufferTTL
+	} else if ttl <= 0 {
 		ttl = redisBufferDuration
 	}
 
@@ -137,7 +146,11 @@ func (s *ExamService) ensureRedisSession(ctx context.Context, attempt models.Exa
 		return err
 	}
 
-	return s.rdb.Set(ctx, examSessionKey(attempt.ID), payload, ttl).Err()
+	pipe := s.rdb.Pipeline()
+	pipe.Set(ctx, examSessionKey(attempt.ID), payload, ttl)
+	pipe.Expire(ctx, examAnswersKey(attempt.ID), ttl)
+	_, err = pipe.Exec(ctx)
+	return err
 }
 
 // SyncExam returns masked questions, saved answers from Redis, and remaining server seconds.
@@ -146,14 +159,29 @@ func (s *ExamService) SyncExam(ctx context.Context, userID, attemptID uint) (*mo
 	if err != nil {
 		return nil, err
 	}
-	if attempt.Status != models.AttemptInProgress {
+	if attempt.Status != models.AttemptInProgress && attempt.Status != models.AttemptPaused {
 		return nil, ErrExamCompleted
 	}
 
 	now := time.Now().UTC()
-	if now.After(attempt.ExpiresAt) {
-		_, _ = s.SubmitExam(ctx, userID, attemptID, true)
-		return nil, ErrExamExpired
+	var remaining int64
+	if attempt.Status == models.AttemptPaused {
+		remaining = attempt.RemainingSeconds
+		if remaining < 0 {
+			remaining = 0
+		}
+		if err := s.ensureRedisSession(ctx, *attempt, userID, attempt.Enrollment.PackageID); err != nil {
+			return nil, err
+		}
+	} else {
+		if now.After(attempt.ExpiresAt) {
+			_, _ = s.SubmitExam(ctx, userID, attemptID, true)
+			return nil, ErrExamExpired
+		}
+		remaining = int64(attempt.ExpiresAt.Sub(now).Seconds())
+		if remaining < 0 {
+			remaining = 0
+		}
 	}
 
 	var questions []models.Question
@@ -200,11 +228,6 @@ func (s *ExamService) SyncExam(ctx context.Context, userID, attemptID uint) (*mo
 		}
 	}
 
-	remaining := int64(attempt.ExpiresAt.Sub(now).Seconds())
-	if remaining < 0 {
-		remaining = 0
-	}
-
 	return &models.ExamSyncResponse{
 		AttemptID:        attempt.ID,
 		PackageID:        attempt.Enrollment.PackageID,
@@ -217,11 +240,103 @@ func (s *ExamService) SyncExam(ctx context.Context, userID, attemptID uint) (*mo
 	}, nil
 }
 
+// PauseExam freezes the exam countdown timer and persists remaining_seconds so the participant can resume later.
+func (s *ExamService) PauseExam(ctx context.Context, userID, attemptID uint) (*models.ExamAttempt, error) {
+	attempt, err := s.loadOwnedAttempt(attemptID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if attempt.Status == models.AttemptPaused {
+		return attempt, nil
+	}
+	if attempt.Status != models.AttemptInProgress {
+		return nil, ErrExamCompleted
+	}
+
+	now := time.Now().UTC()
+	remaining := int64(attempt.ExpiresAt.Sub(now).Seconds())
+	if remaining <= 0 {
+		if _, submitErr := s.SubmitExam(ctx, userID, attemptID, true); submitErr != nil {
+			return nil, submitErr
+		}
+		return nil, ErrExamExpired
+	}
+
+	if err := s.db.Model(attempt).Updates(map[string]interface{}{
+		"status":            models.AttemptPaused,
+		"paused_at":         now,
+		"remaining_seconds": remaining,
+	}).Error; err != nil {
+		return nil, err
+	}
+
+	attempt.Status = models.AttemptPaused
+	attempt.PausedAt = &now
+	attempt.RemainingSeconds = remaining
+
+	if err := s.ensureRedisSession(ctx, *attempt, userID, attempt.Enrollment.PackageID); err != nil {
+		log.Printf("warning: failed to refresh redis session on pause for attempt %d: %v", attempt.ID, err)
+	}
+	return attempt, nil
+}
+
+// ResumeExam restores a paused exam attempt and recalculates expires_at from remaining_seconds.
+func (s *ExamService) ResumeExam(ctx context.Context, userID, attemptID uint) (*models.ExamAttempt, error) {
+	attempt, err := s.loadOwnedAttempt(attemptID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if attempt.Status == models.AttemptInProgress {
+		if time.Now().UTC().After(attempt.ExpiresAt) {
+			if _, submitErr := s.SubmitExam(ctx, userID, attemptID, true); submitErr != nil {
+				return nil, submitErr
+			}
+			return nil, ErrExamExpired
+		}
+		return attempt, nil
+	}
+	if attempt.Status != models.AttemptPaused {
+		return nil, ErrExamCompleted
+	}
+
+	now := time.Now().UTC()
+	remaining := attempt.RemainingSeconds
+	if remaining <= 0 {
+		if _, submitErr := s.SubmitExam(ctx, userID, attemptID, true); submitErr != nil {
+			return nil, submitErr
+		}
+		return nil, ErrExamExpired
+	}
+
+	newExpiresAt := now.Add(time.Duration(remaining) * time.Second)
+	if err := s.db.Model(attempt).Updates(map[string]interface{}{
+		"status":            models.AttemptInProgress,
+		"expires_at":        newExpiresAt,
+		"paused_at":         nil,
+		"remaining_seconds": 0,
+	}).Error; err != nil {
+		return nil, err
+	}
+
+	attempt.Status = models.AttemptInProgress
+	attempt.ExpiresAt = newExpiresAt
+	attempt.PausedAt = nil
+	attempt.RemainingSeconds = 0
+
+	if err := s.ensureRedisSession(ctx, *attempt, userID, attempt.Enrollment.PackageID); err != nil {
+		return nil, err
+	}
+	return attempt, nil
+}
+
 // SaveAnswer writes a participant's answer directly to Redis without hitting PostgreSQL.
 func (s *ExamService) SaveAnswer(ctx context.Context, userID, attemptID uint, req models.SaveAnswerRequest) error {
 	attempt, err := s.loadOwnedAttempt(attemptID, userID)
 	if err != nil {
 		return err
+	}
+	if attempt.Status == models.AttemptPaused {
+		return fmt.Errorf("%w: ujian sedang dijeda, klik lanjutkan untuk melanjutkan", ErrBadRequest)
 	}
 	if attempt.Status != models.AttemptInProgress {
 		return ErrExamCompleted
@@ -387,7 +502,7 @@ func (s *ExamService) SubmitExam(ctx context.Context, userID, attemptID uint, sk
 			"subtest_scores": datatypes.JSON(subtestJSON),
 		}
 		return tx.Model(&models.ExamAttempt{}).
-			Where("id = ? AND status = ?", attempt.ID, models.AttemptInProgress).
+			Where("id = ? AND status IN ?", attempt.ID, []string{models.AttemptInProgress, models.AttemptPaused}).
 			Updates(updates).Error
 	})
 	if err != nil {

@@ -178,10 +178,12 @@ export interface ExamAttempt {
   enrollment_id: number;
   started_at: string;
   expires_at: string;
+  paused_at?: string | null;
+  remaining_seconds?: number;
   finished_at?: string | null;
   total_score: number;
   subtest_scores?: Record<string, unknown>;
-  status: 'in_progress' | 'completed';
+  status: 'in_progress' | 'paused' | 'completed';
 }
 
 export interface Enrollment {
@@ -224,7 +226,7 @@ export interface RedisAnswerValue {
 export interface ExamSyncResponse {
   attempt_id: number;
   package_id: number;
-  status: 'in_progress' | 'completed';
+  status: 'in_progress' | 'paused' | 'completed';
   started_at: string;
   expires_at: string;
   remaining_seconds: number;

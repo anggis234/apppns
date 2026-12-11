@@ -9,12 +9,16 @@ import {
   Clock,
   Flag,
   Grid,
+  Pause,
+  Play,
   Send,
   Wifi,
   WifiOff,
   X,
 } from 'lucide-react';
 import { participantApi, type SaveAnswerPayload } from '@/features/participant/api/participantApi';
+import { ENDPOINTS } from '@/shared/api/endpoints';
+import { useAuthStore } from '@/shared/store/useAuthStore';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/Button';
@@ -38,6 +42,10 @@ export function ExamRunnerPage() {
   const [showGridMobile, setShowGridMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isPausing, setIsPausing] = useState(false);
+  const [isResuming, setIsResuming] = useState(false);
+  const [pauseError, setPauseError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const retryQueueRef = useRef<Map<number, SaveAnswerPayload>>(new Map());
@@ -83,6 +91,7 @@ export function ExamRunnerPage() {
 
     setAnswers(merged);
     setRemainingSeconds(data.remaining_seconds);
+    setIsPaused(data.status === 'paused');
   }, [syncQuery.data, attemptId, backupKey, navigate]);
 
   const flushRetryQueue = useCallback(async () => {
@@ -134,9 +143,67 @@ export function ExamRunnerPage() {
     }
   }, [attemptId, backupKey, flushRetryQueue, isSubmitting, navigate]);
 
+  const handlePause = useCallback(async () => {
+    if (!attemptId || isPausing || isPaused || isSubmitting) return;
+    setIsPausing(true);
+    setPauseError(null);
+    try {
+      await flushRetryQueue();
+      const updated = await participantApi.pauseExam(attemptId);
+      setRemainingSeconds(updated.remaining_seconds ?? remainingSeconds);
+      setIsPaused(true);
+    } catch (err) {
+      setPauseError(err instanceof Error ? err.message : 'Gagal menjeda ujian');
+    } finally {
+      setIsPausing(false);
+    }
+  }, [attemptId, flushRetryQueue, isPaused, isPausing, isSubmitting, remainingSeconds]);
+
+  const handleResume = useCallback(async () => {
+    if (!attemptId || isResuming) return;
+    setIsResuming(true);
+    setPauseError(null);
+    try {
+      const updated = await participantApi.resumeExam(attemptId);
+      const nextRemaining = Math.max(
+        0,
+        Math.floor((new Date(updated.expires_at).getTime() - Date.now()) / 1000)
+      );
+      setRemainingSeconds(nextRemaining);
+      setIsPaused(false);
+    } catch (err) {
+      setPauseError(err instanceof Error ? err.message : 'Gagal melanjutkan ujian');
+    } finally {
+      setIsResuming(false);
+    }
+  }, [attemptId, isResuming]);
+
+  // Auto-pause when participant leaves/closes browser directly during active exam
+  useEffect(() => {
+    if (!attemptId || isPaused || isSubmitting || syncQuery.data?.status === 'completed') {
+      return;
+    }
+
+    const handlePageHide = () => {
+      const token = useAuthStore.getState().token;
+      if (!token) return;
+      const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+      void fetch(`${baseUrl}${ENDPOINTS.EXAM_PAUSE(attemptId)}`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
+    return () => window.removeEventListener('pagehide', handlePageHide);
+  }, [attemptId, isPaused, isSubmitting, syncQuery.data?.status]);
+
   // Countdown timer
   useEffect(() => {
-    if (remainingSeconds === null) return;
+    if (remainingSeconds === null || isPaused) return;
     if (remainingSeconds <= 0) {
       if (!autoSubmittedRef.current) {
         autoSubmittedRef.current = true;
@@ -150,7 +217,7 @@ export function ExamRunnerPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [remainingSeconds, handleFinalSubmit]);
+  }, [remainingSeconds, isPaused, handleFinalSubmit]);
 
   const persistAnswer = useCallback(
     async (questionId: number, nextState: LocalAnswer) => {
@@ -293,6 +360,16 @@ export function ExamRunnerPage() {
               leftIcon={<Grid className="h-4 w-4" />}
             >
               Nomor
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              isLoading={isPausing}
+              onClick={handlePause}
+              leftIcon={<Pause className="h-4 w-4" />}
+            >
+              Jeda
             </Button>
 
             <Button
@@ -562,6 +639,59 @@ export function ExamRunnerPage() {
                 onClick={handleFinalSubmit}
               >
                 Ya, Kumpulkan
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Paused Overlay */}
+      {isPaused && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+              <Pause className="h-7 w-7" />
+            </div>
+            <h3 className="mt-4 text-xl font-extrabold text-slate-900">Ujian Sedang Dijeda</h3>
+            <p className="mt-1.5 text-sm text-slate-500">
+              Timer dihentikan sementara dan jawaban Anda sudah tersimpan aman. Tekan{' '}
+              <strong>Lanjutkan Ujian</strong> saat siap melanjutkan.
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-xs">
+              <div>
+                <p className="font-semibold text-slate-500">Sisa Waktu</p>
+                <p className="mt-1 font-mono text-lg font-extrabold text-slate-900">
+                  {remainingSeconds !== null ? formatCountdown(remainingSeconds) : '--:--'}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Sudah Dijawab</p>
+                <p className="mt-1 text-lg font-extrabold text-emerald-700">
+                  {stats.answered} / {stats.total}
+                </p>
+              </div>
+            </div>
+
+            {pauseError && (
+              <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs text-red-700">{pauseError}</div>
+            )}
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => navigate('/dashboard')}
+              >
+                Ke Paket Saya
+              </Button>
+              <Button
+                className="flex-1"
+                isLoading={isResuming}
+                onClick={handleResume}
+                leftIcon={<Play className="h-4 w-4" />}
+              >
+                Lanjutkan Ujian
               </Button>
             </div>
           </div>

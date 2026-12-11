@@ -107,6 +107,58 @@ func (ctrl *ExamController) SaveAnswer(c *gin.Context) {
 	utils.RespondJSON(c, http.StatusOK, "answer saved", nil)
 }
 
+// Pause godoc
+// @Summary      Pause an active exam attempt
+// @Description  Freezes the exam countdown timer and saves remaining seconds
+// @Tags         Participant - Exams
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Attempt ID"
+// @Success      200  {object}  models.APIResponse{data=models.ExamAttempt}
+// @Failure      400  {object}  models.APIResponse
+// @Router       /api/v1/exams/{id}/pause [post]
+func (ctrl *ExamController) Pause(c *gin.Context) {
+	attemptID, err := utils.ParseUintParam(c, "id")
+	if err != nil {
+		utils.RespondError(c, http.StatusBadRequest, "invalid attempt_id")
+		return
+	}
+
+	userID := middleware.CurrentUserID(c)
+	attempt, err := ctrl.svc.PauseExam(c.Request.Context(), userID, attemptID)
+	if err != nil {
+		handleServiceError(c, err)
+		return
+	}
+	utils.RespondJSON(c, http.StatusOK, "exam paused", attempt)
+}
+
+// Resume godoc
+// @Summary      Resume a paused exam attempt
+// @Description  Restores the exam timer from saved remaining seconds
+// @Tags         Participant - Exams
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Attempt ID"
+// @Success      200  {object}  models.APIResponse{data=models.ExamAttempt}
+// @Failure      400  {object}  models.APIResponse
+// @Router       /api/v1/exams/{id}/resume [post]
+func (ctrl *ExamController) Resume(c *gin.Context) {
+	attemptID, err := utils.ParseUintParam(c, "id")
+	if err != nil {
+		utils.RespondError(c, http.StatusBadRequest, "invalid attempt_id")
+		return
+	}
+
+	userID := middleware.CurrentUserID(c)
+	attempt, err := ctrl.svc.ResumeExam(c.Request.Context(), userID, attemptID)
+	if err != nil {
+		handleServiceError(c, err)
+		return
+	}
+	utils.RespondJSON(c, http.StatusOK, "exam resumed", attempt)
+}
+
 // Submit godoc
 // @Summary      Submit exam attempt
 // @Description  Migrates all Redis answers to PostgreSQL in bulk, computes total/sub-category scores, and clears Redis keys

@@ -108,6 +108,8 @@ func SetUpRouter(cfg config.Config, db *gorm.DB, rdb *redis.Client) (*gin.Engine
 			exams.POST("/:id/start", examCtrl.Start)
 			exams.GET("/:id/sync", examCtrl.Sync)
 			exams.POST("/:id/answer", examCtrl.SaveAnswer)
+			exams.POST("/:id/pause", examCtrl.Pause)
+			exams.POST("/:id/resume", examCtrl.Resume)
 			exams.POST("/:id/submit", examCtrl.Submit)
 			exams.GET("/:id/result", examCtrl.Result)
 		}

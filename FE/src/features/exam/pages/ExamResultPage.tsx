@@ -80,9 +80,11 @@ export function ExamResultPage() {
           </div>
 
           <div className="flex items-center gap-4 rounded-2xl bg-blue-50 px-6 py-4">
-            <Award className="h-10 w-10 text-blue-600" />
+            <Award className="h-10 w-10 shrink-0 text-blue-600" />
             <div>
-              <p className="text-xs font-semibold uppercase text-blue-700">Total Poin</p>
+              <p className="text-xs font-semibold uppercase text-blue-700">
+                {data.scoring_type === 'skd_cpns' ? 'Total Nilai SKD' : 'Total Poin'}
+              </p>
               <div className="flex items-baseline gap-1.5">
                 <p className="text-3xl font-extrabold text-blue-900">{data.total_score}</p>
                 {typeof data.max_total_score === 'number' && data.max_total_score > 0 && (
@@ -92,7 +94,9 @@ export function ExamResultPage() {
                 )}
               </div>
               <p className="mt-0.5 text-[11px] font-medium text-blue-700/80">
-                Akumulasi poin seluruh sub bab
+                {data.scoring_type === 'skd_cpns' && subtestDetails.length > 0
+                  ? `${subtestDetails.map((s) => `${s.sub_category} (${s.score})`).join(' + ')} = ${data.total_score}`
+                  : 'Akumulasi poin seluruh sub bab'}
               </p>
             </div>
           </div>

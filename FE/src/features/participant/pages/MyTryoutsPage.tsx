@@ -88,7 +88,9 @@ export function MyTryoutsPage() {
           {data.map((enrollment) => {
             const pkg = enrollment.package;
             const attempts = enrollment.exam_attempts || [];
-            const inProgressAttempt = attempts.find((a) => a.status === 'in_progress');
+            const inProgressAttempt = attempts.find(
+              (a) => a.status === 'in_progress' || a.status === 'paused'
+            );
             const completedAttempts = attempts.filter((a) => a.status === 'completed');
             const latestCompleted = completedAttempts[0];
 
@@ -111,6 +113,9 @@ export function MyTryoutsPage() {
                     <div className="flex items-center gap-2">
                       {pkg?.category && <Badge variant="blue">{pkg.category.name}</Badge>}
                       {statusBadge}
+                      {inProgressAttempt?.status === 'paused' && (
+                        <Badge variant="amber">Dijeda</Badge>
+                      )}
                     </div>
                     <span className="text-xs text-slate-400">
                       Terdaftar: {formatDateTime(enrollment.enrolled_at)}

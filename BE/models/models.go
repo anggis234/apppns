@@ -41,6 +41,7 @@ const (
 	EnrollmentRevoked = "revoked"
 
 	AttemptInProgress = "in_progress"
+	AttemptPaused     = "paused"
 	AttemptCompleted  = "completed"
 )
 
@@ -186,9 +187,11 @@ type ExamAttempt struct {
 	ID            uint           `gorm:"primaryKey" json:"id"`
 	EnrollmentID  uint           `gorm:"not null;index" json:"enrollment_id"`
 	Enrollment    *Enrollment    `gorm:"foreignKey:EnrollmentID" json:"enrollment,omitempty"`
-	StartedAt     time.Time      `gorm:"not null" json:"started_at"`
-	ExpiresAt     time.Time      `gorm:"not null;index" json:"expires_at"`
-	FinishedAt    *time.Time     `json:"finished_at,omitempty"`
+	StartedAt        time.Time      `gorm:"not null" json:"started_at"`
+	ExpiresAt        time.Time      `gorm:"not null;index" json:"expires_at"`
+	PausedAt         *time.Time     `json:"paused_at,omitempty"`
+	RemainingSeconds int64          `gorm:"default:0" json:"remaining_seconds"`
+	FinishedAt       *time.Time     `json:"finished_at,omitempty"`
 	TotalScore    float64        `gorm:"type:decimal(10,2);default:0" json:"total_score"`
 	SubtestScores datatypes.JSON `gorm:"type:jsonb" json:"subtest_scores" swaggertype:"object"`
 	Status        string         `gorm:"type:varchar(20);default:'in_progress';index" json:"status"`

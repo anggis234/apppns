@@ -24,6 +24,8 @@ export const ENDPOINTS = {
   EXAM_START: (enrollmentId: number | string) => `/exams/${enrollmentId}/start`,
   EXAM_SYNC: (attemptId: number | string) => `/exams/${attemptId}/sync`,
   EXAM_ANSWER: (attemptId: number | string) => `/exams/${attemptId}/answer`,
+  EXAM_PAUSE: (attemptId: number | string) => `/exams/${attemptId}/pause`,
+  EXAM_RESUME: (attemptId: number | string) => `/exams/${attemptId}/resume`,
   EXAM_SUBMIT: (attemptId: number | string) => `/exams/${attemptId}/submit`,
   EXAM_RESULT: (attemptId: number | string) => `/exams/${attemptId}/result`,
 

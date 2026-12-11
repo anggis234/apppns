@@ -39,6 +39,12 @@ export const participantApi = {
   saveAnswer: (attemptId: number | string, payload: SaveAnswerPayload) =>
     unwrap<null>(httpClient.post(ENDPOINTS.EXAM_ANSWER(attemptId), payload)),
 
+  pauseExam: (attemptId: number | string) =>
+    unwrap<ExamAttempt>(httpClient.post(ENDPOINTS.EXAM_PAUSE(attemptId))),
+
+  resumeExam: (attemptId: number | string) =>
+    unwrap<ExamAttempt>(httpClient.post(ENDPOINTS.EXAM_RESUME(attemptId))),
+
   submitExam: (attemptId: number | string) =>
     unwrap<ExamAttempt>(httpClient.post(ENDPOINTS.EXAM_SUBMIT(attemptId))),
 
