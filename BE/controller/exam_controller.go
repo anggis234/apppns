@@ -211,3 +211,28 @@ func (ctrl *ExamController) Result(c *gin.Context) {
 	utils.RespondJSON(c, http.StatusOK, "ok", res)
 }
 
+// AdminResult godoc
+// @Summary      Get any participant's exam result and mistakes (Admin)
+// @Description  Returns final score breakdown, attempt history, and question-by-question answers for any completed attempt
+// @Tags         Admin - Exams
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Attempt ID"
+// @Success      200  {object}  models.APIResponse{data=models.ExamResultResponse}
+// @Failure      400  {object}  models.APIResponse
+// @Router       /api/v1/admin/exams/{id}/result [get]
+func (ctrl *ExamController) AdminResult(c *gin.Context) {
+	attemptID, err := utils.ParseUintParam(c, "id")
+	if err != nil {
+		utils.RespondError(c, http.StatusBadRequest, "invalid attempt_id")
+		return
+	}
+
+	res, err := ctrl.svc.GetResultForAdmin(attemptID)
+	if err != nil {
+		handleServiceError(c, err)
+		return
+	}
+	utils.RespondJSON(c, http.StatusOK, "ok", res)
+}
+

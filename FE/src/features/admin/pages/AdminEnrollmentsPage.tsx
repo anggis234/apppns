@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Eye } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import type { EnrollmentStatus } from '@/types/api';
 import { Badge } from '@/shared/components/Badge';
@@ -66,13 +68,18 @@ export function AdminEnrollmentsPage() {
                   <tr>
                     <th className="px-4 py-3">Peserta</th>
                     <th className="px-4 py-3">Paket</th>
+                    <th className="px-4 py-3">Riwayat Nilai & Pembahasan</th>
                     <th className="px-4 py-3">Tanggal Daftar</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Ubah Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {data.items.map((item) => (
+                  {data.items.map((item) => {
+                    const completedAttempts = (item.exam_attempts || []).filter(
+                      (a) => a.status === 'completed'
+                    );
+                    return (
                     <tr key={item.id}>
                       <td className="px-4 py-3">
                         <p className="font-bold text-slate-900">
@@ -82,6 +89,28 @@ export function AdminEnrollmentsPage() {
                       </td>
                       <td className="px-4 py-3 font-medium text-slate-700">
                         {item.package?.title || `Paket #${item.package_id}`}
+                      </td>
+                      <td className="px-4 py-3">
+                        {completedAttempts.length === 0 ? (
+                          <span className="text-xs text-slate-400">Belum selesai</span>
+                        ) : (
+                          <div className="flex flex-col gap-1.5">
+                            {completedAttempts.map((att, idx) => (
+                              <div key={att.id} className="flex items-center gap-2 text-xs">
+                                <span className="font-semibold text-slate-700">
+                                  #{completedAttempts.length - idx}:{' '}
+                                  <strong className="text-blue-700">{att.total_score}</strong>
+                                </span>
+                                <Link
+                                  to={`/admin/ujian/${att.id}/hasil`}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 hover:bg-blue-100"
+                                >
+                                  <Eye className="h-3 w-3" /> Lihat Salah
+                                </Link>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-500">
                         {formatDateTime(item.enrolled_at)}
@@ -116,7 +145,8 @@ export function AdminEnrollmentsPage() {
                         </select>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -252,9 +252,18 @@ export interface SubtestResult {
   is_passed?: boolean;
 }
 
+export interface ExamAttemptSummary {
+  attempt_id: number;
+  started_at: string;
+  finished_at?: string | null;
+  total_score: number;
+  subtest_scores?: Record<string, unknown>;
+}
+
 export interface ExamResultResponse {
   attempt_id: number;
   package_id: number;
+  participant_name?: string;
   scoring_type?: string;
   status: string;
   started_at: string;
@@ -263,6 +272,7 @@ export interface ExamResultResponse {
   max_total_score?: number;
   subtest_scores?: Record<string, unknown>;
   subtest_details?: SubtestResult[];
+  attempt_history?: ExamAttemptSummary[];
   questions: ExamResultQuestion[];
 }
 

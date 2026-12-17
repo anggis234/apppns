@@ -148,7 +148,9 @@ func (s *EnrollmentService) HandlePaymentWebhook(req models.PaymentWebhookReques
 func (s *EnrollmentService) ListMyTryouts(userID uint) ([]models.Enrollment, error) {
 	var items []models.Enrollment
 	err := s.db.Preload("Package.Category").
-		Preload("ExamAttempts").
+		Preload("ExamAttempts", func(db *gorm.DB) *gorm.DB {
+			return db.Order("id DESC")
+		}).
 		Where("user_id = ?", userID).
 		Order("enrolled_at DESC").
 		Find(&items).Error
@@ -179,7 +181,12 @@ func (s *EnrollmentService) ListAllEnrollments(page, limit int, packageID uint, 
 
 	var items []models.Enrollment
 	offset := (page - 1) * limit
-	if err := q.Preload("User").Preload("Package.Category").Preload("Transaction").
+	if err := q.Preload("User").
+		Preload("Package.Category").
+		Preload("Transaction").
+		Preload("ExamAttempts", func(db *gorm.DB) *gorm.DB {
+			return db.Order("id DESC")
+		}).
 		Order("enrolled_at DESC").
 		Limit(limit).Offset(offset).
 		Find(&items).Error; err != nil {

@@ -15,7 +15,7 @@ export const registerSchema = z.object({
     .min(8, 'Nomor WhatsApp minimal 8 digit')
     .max(20, 'Nomor WhatsApp maksimal 20 digit'),
   target_exam: z.string().optional(),
-  password: z.string().min(6, 'Password minimal 6 karakter').max(100),
+  password: z.string().min(12, 'Password minimal 12 karakter').max(100),
 });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;

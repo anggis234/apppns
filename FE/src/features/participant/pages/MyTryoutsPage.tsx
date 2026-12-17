@@ -143,15 +143,45 @@ export function MyTryoutsPage() {
                     </div>
                   )}
 
-                  {latestCompleted && (
-                    <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 text-sm">
-                      <span className="flex items-center gap-2 font-medium text-slate-700">
-                        <Award className="h-4 w-4 text-amber-500" />
-                        Skor Terakhir
-                      </span>
-                      <span className="text-lg font-extrabold text-blue-700">
-                        {latestCompleted.total_score}
-                      </span>
+                  {completedAttempts.length > 0 && (
+                    <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+                          <Award className="h-4 w-4 text-amber-500" />
+                          Riwayat Nilai ({completedAttempts.length}x)
+                        </span>
+                        <span className="text-xs font-bold text-blue-700">
+                          Terbaru: {latestCompleted?.total_score}
+                        </span>
+                      </div>
+                      <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
+                        {completedAttempts.map((att, idx) => (
+                          <div
+                            key={att.id}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-bold text-slate-800">
+                                Percobaan #{completedAttempts.length - idx}
+                              </span>
+                              <span className="ml-2 text-slate-400">
+                                {formatDateTime(att.finished_at || att.started_at)}
+                              </span>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2.5">
+                              <span className="font-extrabold text-blue-700">
+                                {att.total_score}
+                              </span>
+                              <Link
+                                to={`/ujian/${att.id}/hasil`}
+                                className="font-semibold text-blue-600 hover:underline"
+                              >
+                                Pembahasan →
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

@@ -526,8 +526,27 @@ func (s *ExamService) GetResult(userID, attemptID uint) (*models.ExamResultRespo
 	if err != nil {
 		return nil, err
 	}
+	return s.getResultForAttempt(attempt)
+}
+
+// GetResultForAdmin returns any participant's completed exam result and question breakdown for admin review.
+func (s *ExamService) GetResultForAdmin(attemptID uint) (*models.ExamResultResponse, error) {
+	var attempt models.ExamAttempt
+	if err := s.db.Preload("Enrollment.Package").Preload("Enrollment.User").First(&attempt, attemptID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return s.getResultForAttempt(&attempt)
+}
+
+func (s *ExamService) getResultForAttempt(attempt *models.ExamAttempt) (*models.ExamResultResponse, error) {
 	if attempt.Status != models.AttemptCompleted {
 		return nil, fmt.Errorf("%w: exam attempt is not completed yet", ErrBadRequest)
+	}
+	if attempt.Enrollment == nil {
+		return nil, ErrNotFound
 	}
 
 	var questions []models.Question
@@ -544,25 +563,54 @@ func (s *ExamService) GetResult(userID, attemptID uint) (*models.ExamResultRespo
 		return nil, err
 	}
 
+	var historyAttempts []models.ExamAttempt
+	if err := s.db.Where("enrollment_id = ? AND status = ?", attempt.EnrollmentID, models.AttemptCompleted).
+		Order("id DESC").
+		Find(&historyAttempts).Error; err != nil {
+		return nil, err
+	}
+
+	attemptHistory := make([]models.ExamAttemptSummaryDTO, 0, len(historyAttempts))
+	for _, h := range historyAttempts {
+		var subMap map[string]interface{}
+		if len(h.SubtestScores) > 0 {
+			_ = json.Unmarshal(h.SubtestScores, &subMap)
+		}
+		attemptHistory = append(attemptHistory, models.ExamAttemptSummaryDTO{
+			AttemptID:     h.ID,
+			StartedAt:     h.StartedAt,
+			FinishedAt:    h.FinishedAt,
+			TotalScore:    h.TotalScore,
+			SubtestScores: subMap,
+		})
+	}
+
 	scoringType := models.ScoringStandard
-	if attempt.Enrollment != nil && attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType != "" {
+	if attempt.Enrollment.Package != nil && attempt.Enrollment.Package.ScoringType != "" {
 		scoringType = attempt.Enrollment.Package.ScoringType
+	}
+
+	participantName := ""
+	if attempt.Enrollment.User != nil {
+		participantName = attempt.Enrollment.User.FullName
 	}
 
 	resultQuestions, totalScore, maxTotalScore, subtestScores, subtestDetails := buildExamResultBreakdown(questions, answers, scoringType)
 
 	return &models.ExamResultResponse{
-		AttemptID:      attempt.ID,
-		PackageID:      attempt.Enrollment.PackageID,
-		ScoringType:    scoringType,
-		Status:         attempt.Status,
-		StartedAt:      attempt.StartedAt,
-		FinishedAt:     attempt.FinishedAt,
-		TotalScore:     totalScore,
-		MaxTotalScore:  maxTotalScore,
-		SubtestScores:  subtestScores,
-		SubtestDetails: subtestDetails,
-		Questions:      resultQuestions,
+		AttemptID:       attempt.ID,
+		PackageID:       attempt.Enrollment.PackageID,
+		ParticipantName: participantName,
+		ScoringType:     scoringType,
+		Status:          attempt.Status,
+		StartedAt:       attempt.StartedAt,
+		FinishedAt:      attempt.FinishedAt,
+		TotalScore:      totalScore,
+		MaxTotalScore:   maxTotalScore,
+		SubtestScores:   subtestScores,
+		SubtestDetails:  subtestDetails,
+		AttemptHistory:  attemptHistory,
+		Questions:       resultQuestions,
 	}, nil
 }
 

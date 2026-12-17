@@ -24,7 +24,7 @@ type RegisterRequest struct {
 	Email       string `json:"email" binding:"required,email,max=150" example:"budi@example.com"`
 	PhoneNumber string `json:"phone_number" binding:"required,min=8,max=20" example:"081234567890"`
 	TargetExam  string `json:"target_exam" binding:"omitempty,max=50" example:"CPNS"`
-	Password    string `json:"password" binding:"required,min=6,max=100" example:"secret123"`
+	Password    string `json:"password" binding:"required,min=12,max=100" example:"SecretPass123!"`
 }
 
 // LoginRequest is the payload for multi-role login.
@@ -277,19 +277,30 @@ type SubtestResultDTO struct {
 	IsPassed       *bool  `json:"is_passed,omitempty"`
 }
 
+// ExamAttemptSummaryDTO summarizes a completed exam attempt for history display.
+type ExamAttemptSummaryDTO struct {
+	AttemptID     uint                   `json:"attempt_id"`
+	StartedAt     time.Time              `json:"started_at"`
+	FinishedAt    *time.Time             `json:"finished_at"`
+	TotalScore    float64                `json:"total_score"`
+	SubtestScores map[string]interface{} `json:"subtest_scores,omitempty"`
+}
+
 // ExamResultResponse returns the final score breakdown, passing grade status, and question discussions.
 type ExamResultResponse struct {
-	AttemptID      uint                    `json:"attempt_id"`
-	PackageID      uint                    `json:"package_id"`
-	ScoringType    string                  `json:"scoring_type"`
-	Status         string                  `json:"status"`
-	StartedAt      time.Time               `json:"started_at"`
-	FinishedAt     *time.Time              `json:"finished_at"`
-	TotalScore     float64                 `json:"total_score"`
-	MaxTotalScore  int                     `json:"max_total_score"`
-	SubtestScores  map[string]interface{}  `json:"subtest_scores"`
-	SubtestDetails []SubtestResultDTO      `json:"subtest_details"`
-	Questions      []ExamResultQuestionDTO `json:"questions"`
+	AttemptID       uint                    `json:"attempt_id"`
+	PackageID       uint                    `json:"package_id"`
+	ParticipantName string                  `json:"participant_name,omitempty"`
+	ScoringType     string                  `json:"scoring_type"`
+	Status          string                  `json:"status"`
+	StartedAt       time.Time               `json:"started_at"`
+	FinishedAt      *time.Time              `json:"finished_at"`
+	TotalScore      float64                 `json:"total_score"`
+	MaxTotalScore   int                     `json:"max_total_score"`
+	SubtestScores   map[string]interface{}  `json:"subtest_scores"`
+	SubtestDetails  []SubtestResultDTO      `json:"subtest_details"`
+	AttemptHistory  []ExamAttemptSummaryDTO `json:"attempt_history"`
+	Questions       []ExamResultQuestionDTO `json:"questions"`
 }
 
 // QuestionImportPreviewItemDTO represents a parsed question in an import batch awaiting confirmation.

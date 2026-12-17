@@ -5,6 +5,7 @@ import type {
   Enrollment,
   EnrollmentStatus,
   ExamCategory,
+  ExamResultResponse,
   FAQ,
   PaginatedResponse,
   PromoCode,
@@ -86,6 +87,8 @@ export const adminApi = {
     ),
   updateEnrollmentStatus: (id: number, status: EnrollmentStatus) =>
     unwrap<Enrollment>(httpClient.patch(ENDPOINTS.ADMIN_ENROLLMENT_STATUS(id), { status })),
+  getExamResult: (attemptId: number | string) =>
+    unwrap<ExamResultResponse>(httpClient.get(ENDPOINTS.ADMIN_EXAM_RESULT(attemptId))),
 
   // Users
   listUsers: (params?: {

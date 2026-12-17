@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   Award,
   CheckCircle2,
+  History,
   PlayCircle,
   Trophy,
   XCircle,
 } from 'lucide-react';
 import { participantApi } from '@/features/participant/api/participantApi';
+import { adminApi } from '@/features/admin/api/adminApi';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Badge } from '@/shared/components/Badge';
@@ -16,12 +19,16 @@ import { Button } from '@/shared/components/Button';
 import { Seo } from '@/shared/components/Seo';
 import { formatDateTime } from '@/shared/utils/formatters';
 
-export function ExamResultPage() {
+type QuestionFilter = 'all' | 'wrong' | 'correct';
+
+export function ExamResultPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const { attemptId } = useParams<{ attemptId: string }>();
+  const [filter, setFilter] = useState<QuestionFilter>('all');
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['exam-result', attemptId],
-    queryFn: () => participantApi.getExamResult(attemptId!),
+    queryKey: ['exam-result', isAdmin ? 'admin' : 'participant', attemptId],
+    queryFn: () =>
+      isAdmin ? adminApi.getExamResult(attemptId!) : participantApi.getExamResult(attemptId!),
     enabled: Boolean(attemptId),
   });
 
@@ -41,30 +48,57 @@ export function ExamResultPage() {
   const isPassed = typeof subtests.is_passed === 'boolean' ? subtests.is_passed : null;
   const subtestDetails = data.subtest_details || [];
   const subtestEntries = Object.entries(subtests).filter(([k]) => k !== 'is_passed');
+  const attemptHistory = data.attempt_history || [];
+  const resultBasePath = isAdmin ? '/admin/ujian' : '/ujian';
+
+  let correctCount = 0;
+  let wrongCount = 0;
+  let unansweredCount = 0;
+  const indexedQuestions = data.questions.map((item, idx) => {
+    const options = item.question.options || [];
+    const selectedOpt = options.find((o) => o.id === item.selected_option_id);
+    const isCorrect = selectedOpt?.is_correct ?? false;
+    if (!item.selected_option_id) unansweredCount++;
+    else if (isCorrect) correctCount++;
+    else wrongCount++;
+    return { item, idx, isCorrect };
+  });
+
+  const filteredQuestions = indexedQuestions.filter(({ item, isCorrect }) => {
+    if (filter === 'wrong') return !item.selected_option_id || !isCorrect;
+    if (filter === 'correct') return Boolean(item.selected_option_id) && isCorrect;
+    return true;
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Seo title="Hasil Ujian" noIndex />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/dashboard"
+          to={isAdmin ? '/admin/pendaftar' : '/dashboard'}
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600"
         >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Paket Saya
+          <ArrowLeft className="h-4 w-4" />{' '}
+          {isAdmin ? 'Kembali ke Daftar Pendaftar' : 'Kembali ke Paket Saya'}
         </Link>
-        <Link to={`/tryouts/${data.package_id}/leaderboard`}>
-          <Button variant="outline" size="sm" leftIcon={<Trophy className="h-4 w-4 text-amber-500" />}>
-            Lihat Peringkat Nasional
-          </Button>
-        </Link>
+        {!isAdmin && (
+          <Link to={`/tryouts/${data.package_id}/leaderboard`}>
+            <Button variant="outline" size="sm" leftIcon={<Trophy className="h-4 w-4 text-amber-500" />}>
+              Lihat Peringkat Nasional
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Score Summary Card */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Badge variant="blue">Hasil Tryout</Badge>
+              {isAdmin && data.participant_name && (
+                <Badge variant="purple">Peserta: {data.participant_name}</Badge>
+              )}
               {isPassed !== null && (
                 <Badge variant={isPassed ? 'green' : 'red'}>
                   {isPassed ? 'Lulus Passing Grade' : 'Belum Memenuhi Passing Grade'}
@@ -154,17 +188,97 @@ export function ExamResultPage() {
         )}
       </div>
 
+      {/* Attempt Score History */}
+      {attemptHistory.length > 0 && (
+        <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-3 flex items-center gap-2">
+            <History className="h-4 w-4 text-blue-600" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              Riwayat Nilai Pengerjaan ({attemptHistory.length}x)
+            </h2>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {attemptHistory.map((h, idx) => {
+              const isCurrent = h.attempt_id === data.attempt_id;
+              return (
+                <Link
+                  key={h.attempt_id}
+                  to={`${resultBasePath}/${h.attempt_id}/hasil`}
+                  className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-xs transition ${
+                    isCurrent
+                      ? 'border-blue-500 bg-blue-50/70'
+                      : 'border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-white'
+                  }`}
+                >
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      Percobaan #{attemptHistory.length - idx}
+                      {isCurrent && (
+                        <span className="ml-1.5 text-[11px] font-semibold text-blue-700">
+                          (Sedang Dilihat)
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-slate-500">
+                      {formatDateTime(h.finished_at || h.started_at)}
+                    </p>
+                  </div>
+                  <span className="text-lg font-extrabold text-blue-700">{h.total_score}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Question Discussions */}
       <div className="mt-10 space-y-5">
-        <h2 className="text-xl font-extrabold text-slate-900">
-          Pembahasan Soal ({data.questions.length} Soal)
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              Pembahasan Soal ({data.questions.length} Soal)
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Benar: <strong className="text-emerald-700">{correctCount}</strong> • Salah:{' '}
+              <strong className="text-red-600">{wrongCount}</strong> • Tidak Dijawab:{' '}
+              <strong className="text-slate-700">{unansweredCount}</strong>
+            </p>
+          </div>
 
-        {data.questions.map((item, idx) => {
+          <div className="flex flex-wrap gap-1.5 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className={`rounded-lg px-3 py-1.5 ${
+                filter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              Semua ({data.questions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('wrong')}
+              className={`rounded-lg px-3 py-1.5 ${
+                filter === 'wrong' ? 'bg-white text-red-700 shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              Salah & Kosong ({wrongCount + unansweredCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('correct')}
+              className={`rounded-lg px-3 py-1.5 ${
+                filter === 'correct' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              Benar ({correctCount})
+            </button>
+          </div>
+        </div>
+
+        {filteredQuestions.map(({ item, idx, isCorrect }) => {
           const q = item.question;
           const options = q.options || [];
-          const selectedOpt = options.find((o) => o.id === item.selected_option_id);
-          const isCorrect = selectedOpt?.is_correct ?? false;
 
           return (
             <div

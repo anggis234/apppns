@@ -190,7 +190,7 @@ export function RegisterPage() {
             <label className="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
             <input
               type="password"
-              placeholder="Minimal 6 karakter"
+              placeholder="Minimal 12 karakter"
               {...register('password')}
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />

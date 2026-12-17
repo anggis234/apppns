@@ -56,6 +56,7 @@ export const ENDPOINTS = {
   ADMIN_PROMO_CODE_DETAIL: (id: number | string) => `/admin/promo-codes/${id}`,
   ADMIN_ENROLLMENTS: '/admin/enrollments',
   ADMIN_ENROLLMENT_STATUS: (id: number | string) => `/admin/enrollments/${id}/status`,
+  ADMIN_EXAM_RESULT: (attemptId: number | string) => `/admin/exams/${attemptId}/result`,
   ADMIN_USERS: '/admin/users',
   ADMIN_USER_STATUS: (id: number | string) => `/admin/users/${id}/status`,
 } as const;

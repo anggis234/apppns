@@ -83,6 +83,7 @@ export function App() {
               <Route path="paket" element={<AdminPackagesPage />} />
               <Route path="paket/:packageId/soal" element={<AdminQuestionsPage />} />
               <Route path="pendaftar" element={<AdminEnrollmentsPage />} />
+              <Route path="ujian/:attemptId/hasil" element={<ExamResultPage isAdmin />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="artikel" element={<AdminArticlesPage />} />
               <Route path="materi" element={<AdminMaterialsPage />} />
