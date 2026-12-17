@@ -13,6 +13,7 @@ import {
 import { participantApi } from '@/features/participant/api/participantApi';
 import { adminApi } from '@/features/admin/api/adminApi';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { MathText } from '@/shared/components/MathText';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
@@ -312,8 +313,8 @@ export function ExamResultPage({ isAdmin = false }: { isAdmin?: boolean }) {
               </div>
 
               {q.question_text && (
-                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800">
-                  {q.question_text}
+                <p className="text-sm leading-relaxed text-slate-800">
+                  <MathText text={q.question_text} />
                 </p>
               )}
               {q.image_url && (
@@ -349,7 +350,7 @@ export function ExamResultPage({ isAdmin = false }: { isAdmin?: boolean }) {
                       <div className="flex items-start gap-3">
                         <span className="font-bold">{opt.option_label}.</span>
                         <div className="space-y-1.5">
-                          {opt.option_text && <span>{opt.option_text}</span>}
+                          {opt.option_text && <MathText text={opt.option_text} />}
                           {opt.image_url && (
                             <img
                               src={opt.image_url}
@@ -378,8 +379,8 @@ export function ExamResultPage({ isAdmin = false }: { isAdmin?: boolean }) {
                     Pembahasan
                   </p>
                   {q.explanation_text && (
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                      {q.explanation_text}
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                      <MathText text={q.explanation_text} />
                     </p>
                   )}
                   {q.explanation_video_url && (

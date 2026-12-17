@@ -20,6 +20,7 @@ import type { Question, QuestionImportBatch } from '@/types/api';
 import { Button } from '@/shared/components/Button';
 import { Badge } from '@/shared/components/Badge';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { MathText } from '@/shared/components/MathText';
 import { ErrorState } from '@/shared/components/ErrorState';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -327,7 +328,11 @@ export function AdminQuestionsPage() {
                   </span>
                   <Badge variant="blue">{q.sub_category}</Badge>
                 </div>
-                {q.question_text && <p className="text-sm font-medium text-slate-800">{q.question_text}</p>}
+                {q.question_text && (
+                  <p className="text-sm font-medium text-slate-800">
+                    <MathText text={q.question_text} />
+                  </p>
+                )}
                 {q.image_url && (
                   <img
                     src={q.image_url}
@@ -346,7 +351,8 @@ export function AdminQuestionsPage() {
                       }`}
                     >
                       <span>
-                        {opt.option_label}. {opt.option_text} (Bobot: {opt.score_weight})
+                        {opt.option_label}. <MathText text={opt.option_text} /> (Bobot:{' '}
+                        {opt.score_weight})
                       </span>
                       {opt.image_url && (
                         <img
@@ -360,7 +366,8 @@ export function AdminQuestionsPage() {
                 </div>
                 {q.explanation_text && (
                   <p className="mt-2 text-xs text-slate-500">
-                    <span className="font-semibold">Pembahasan:</span> {q.explanation_text}
+                    <span className="font-semibold">Pembahasan:</span>{' '}
+                    <MathText text={q.explanation_text} />
                   </p>
                 )}
               </div>
@@ -650,7 +657,11 @@ export function AdminQuestionsPage() {
                 </div>
               </div>
 
-              {q.question_text && <p className="text-sm text-slate-800">{q.question_text}</p>}
+              {q.question_text && (
+                <p className="text-sm text-slate-800">
+                  <MathText text={q.question_text} />
+                </p>
+              )}
               {q.image_url && (
                 <figure className="mt-2">
                   <img
@@ -677,7 +688,7 @@ export function AdminQuestionsPage() {
                     }`}
                   >
                     <span>
-                      {opt.option_label}. {opt.option_text}
+                      {opt.option_label}. <MathText text={opt.option_text} />
                     </span>
                     {opt.image_url && (
                       <img

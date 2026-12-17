@@ -20,6 +20,7 @@ import { participantApi, type SaveAnswerPayload } from '@/features/participant/a
 import { ENDPOINTS } from '@/shared/api/endpoints';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
+import { MathText } from '@/shared/components/MathText';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/Button';
 import { Seo } from '@/shared/components/Seo';
@@ -419,8 +420,8 @@ export function ExamRunnerPage() {
             </div>
 
             {currentQuestion.question_text && (
-              <div className="prose max-w-none text-base leading-relaxed text-slate-800 whitespace-pre-line">
-                {currentQuestion.question_text}
+              <div className="prose max-w-none text-base leading-relaxed text-slate-800">
+                <MathText text={currentQuestion.question_text} />
               </div>
             )}
 
@@ -467,7 +468,11 @@ export function ExamRunnerPage() {
                       {opt.option_label}
                     </span>
                     <div className="flex-1 text-sm leading-relaxed text-slate-800">
-                      {opt.option_text && <p>{opt.option_text}</p>}
+                      {opt.option_text && (
+                        <p>
+                          <MathText text={opt.option_text} />
+                        </p>
+                      )}
                       {opt.image_url && (
                         <img
                           src={opt.image_url}
